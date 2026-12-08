@@ -1,0 +1,9 @@
+:host { display: block; }
+form { display: block; }
+.opcoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 2px 0 18px; font-size: 13px; }
+.lembrar { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; input { width: 17px; height: 17px; accent-color: var(--hb-azul); } }
+.esqueci { border: 0; background: none; padding: 0; color: var(--hb-azul); font: 600 13px var(--hb-fonte); cursor: pointer; &:hover { text-decoration: underline; } }
+mat-progress-bar { margin-bottom: 12px; border-radius: 4px; }
+.ou { display: flex; align-items: center; gap: 12px; margin: 24px 0 16px; color: var(--hb-suave); font-size: 13px; &::before, &::after { content: ''; flex: 1; height: 1px; background: var(--hb-borda); } }
+.sociais { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.social { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; border: 1.5px solid var(--hb-borda); border-radius: 12px; background: #fff; font: 600 14px var(--hb-fonte); color: var(--hb-texto); cursor: pointer; &:hover { background: var(--hb-nuvem); } }

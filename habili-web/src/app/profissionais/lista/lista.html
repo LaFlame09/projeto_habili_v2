@@ -1,0 +1,85 @@
+<section class="banner">
+  <div class="onda-marca" aria-hidden="true"></div>
+  <div class="container">
+    <h1>Profissionais</h1>
+    <p>Encontre os melhores profissionais perto de você.</p>
+    <form class="linha-busca" role="search" (submit)="$event.preventDefault()">
+      <label class="busca">
+        <span class="material-symbols-outlined">search</span>
+        <input type="search" placeholder="Buscar por nome ou especialidade..." aria-label="Buscar profissionais" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+      </label>
+      <label class="cidade">
+        <span class="material-symbols-outlined">location_on</span>
+        <select aria-label="Cidade" [value]="cidade()" (change)="cidade.set($any($event.target).value); aplicar()">
+          <option value="">Todas as cidades</option>
+          @for (c of cidades(); track c) { <option [value]="c" [selected]="cidade() === c">{{ c }}</option> }
+        </select>
+      </label>
+      <button type="button" class="btn btn-contorno-claro botao-filtros" (click)="filtrosAbertos.set(!filtrosAbertos())" [attr.aria-expanded]="filtrosAbertos()">
+        <span class="material-symbols-outlined">tune</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="folha">
+  <div class="container grade-pagina">
+    <aside class="filtros" [class.aberto]="filtrosAbertos()" aria-label="Filtros">
+      <h2>Filtros</h2>
+      <label class="rotulo">Perfil</label>
+      <label class="marcar"><input type="checkbox" [checked]="soVerificados()" (change)="soVerificados.set($any($event.target).checked)" /> Somente verificados</label>
+      <label class="rotulo">Preço máximo (a partir de)</label>
+      <select class="entrada" [value]="preco()" (change)="preco.set($any($event.target).value)">
+        <option value="" [selected]="!preco()">Qualquer preço</option>
+        <option value="100" [selected]="preco() === '100'">Até R$ 100</option>
+        <option value="200" [selected]="preco() === '200'">Até R$ 200</option>
+        <option value="500" [selected]="preco() === '500'">Até R$ 500</option>
+      </select>
+      <label class="rotulo">Disponibilidade</label>
+      <label class="marcar"><input type="checkbox" [checked]="soAgendaAberta()" (change)="soAgendaAberta.set($any($event.target).checked)" /> Somente com agenda aberta</label>
+      <button type="button" class="btn btn-limao btn-bloco" (click)="aplicar()">Aplicar filtros</button>
+      <button type="button" class="limpar" (click)="limpar()">Limpar tudo</button>
+    </aside>
+
+    <div class="lista">
+      @if (carregando()) {
+        @for (i of [1, 2, 3]; track i) { <div class="esqueleto"></div> }
+      } @else if (erro()) {
+        <div class="estado">
+          <span class="material-symbols-outlined">cloud_off</span>
+          <p>Não foi possível carregar os profissionais.</p>
+          <button type="button" class="btn btn-azul" (click)="carregar()">Tentar de novo</button>
+        </div>
+      } @else {
+        @for (p of filtrados(); track p.id) {
+          <a class="linha" [routerLink]="['/profissionais', p.id]">
+            <span class="avatar medio">{{ p.nome | iniciais }}</span>
+            <div class="info">
+              <h3>{{ p.nome }} @if (p.verificado) { <span class="material-symbols-outlined verificado-icone" aria-label="Verificado">verified</span> }</h3>
+              <p class="cats">{{ p.categorias.join(' · ') || 'Profissional' }}@if (p.cidade) { <span> · {{ p.cidade }}</span> }</p>
+              <div class="selos">
+                @if (p.verificado) { <span class="selo"><span class="material-symbols-outlined">shield</span> Verificado</span> }
+                @if (p.agendaCheia) { <span class="selo selo-aviso">Agenda cheia</span> } @else { <span class="selo selo-azul">Agenda aberta</span> }
+                @if (p.servicosConcluidos > 0) { <span class="selo selo-azul">{{ p.servicosConcluidos }} {{ p.servicosConcluidos === 1 ? 'serviço concluído' : 'serviços concluídos' }}</span> }
+              </div>
+            </div>
+            <div class="lado">
+              @if (p.menorPreco != null) {
+                <strong class="preco">{{ p.menorPreco | currency: 'BRL' : 'symbol' : '1.0-2' }}<small>{{ p.tipoCobrancaMenorPreco ? sufixo[p.tipoCobrancaMenorPreco] : '' }}</small></strong>
+              }
+              <button type="button" class="coracao" [class.ativo]="favoritos.profissionalFavorito(p.id)" (click)="alternar($event, p.id)" [attr.aria-pressed]="favoritos.profissionalFavorito(p.id)" aria-label="Salvar profissional">
+                <span class="material-symbols-outlined">favorite</span>
+              </button>
+            </div>
+          </a>
+        } @empty {
+          <div class="estado">
+            <span class="material-symbols-outlined">person_search</span>
+            <p>Nenhum profissional encontrado.</p>
+            <button type="button" class="btn btn-contorno" (click)="limpar()">Limpar filtros</button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>

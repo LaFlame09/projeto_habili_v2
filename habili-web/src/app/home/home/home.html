@@ -1,0 +1,57 @@
+<section class="hero">
+  <div class="onda-marca" aria-hidden="true"></div>
+  <div class="container conteudo-hero">
+    <h1>Talento que <span>conecta.</span></h1>
+    <p class="sub">Encontre profissionais qualificados<br />ou ofereça seus serviços com facilidade.</p>
+
+    <form class="busca" role="search" (submit)="buscar($event)">
+      <span class="material-symbols-outlined lupa" aria-hidden="true">search</span>
+      <input type="search" name="busca" placeholder="De que serviço você precisa?" aria-label="Buscar serviços" [value]="termo()" (input)="termo.set($any($event.target).value)" />
+      <button type="submit" class="btn btn-limao" aria-label="Buscar"><span class="material-symbols-outlined">search</span></button>
+    </form>
+
+    <ul class="grupos">
+      @for (g of grupos; track g.chave) {
+        <li>
+          <a [routerLink]="['/servicos']" [queryParams]="{ grupo: g.chave }">
+            <span class="material-symbols-outlined">{{ g.icone }}</span>
+            <span>{{ g.nome }}</span>
+          </a>
+        </li>
+      }
+      <li>
+        <a routerLink="/servicos"><span class="material-symbols-outlined">more_horiz</span><span>e muito +</span></a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="porque">
+  <div class="container">
+    <h2>Por que escolher a HABILI?</h2>
+    <div class="itens">
+      <article>
+        <span class="material-symbols-outlined">bolt</span>
+        <h3>Conexão rápida</h3>
+        <p>Encontre o que precisa em poucos cliques.</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">verified_user</span>
+        <h3>Segurança garantida</h3>
+        <p>Perfis verificados e dados protegidos.</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">support_agent</span>
+        <h3>Combine com o profissional</h3>
+        <p>Envie o pedido, receba aceite ou contraproposta e acompanhe tudo na plataforma.</p>
+      </article>
+    </div>
+    <div class="chamada">
+      <div>
+        <h3>Você é profissional?</h3>
+        <p>Cadastre seus serviços e seja encontrado por quem precisa de você.</p>
+      </div>
+      <a class="btn btn-limao" routerLink="/tornar-prestador">Oferecer meus serviços</a>
+    </div>
+  </div>
+</section>

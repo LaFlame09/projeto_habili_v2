@@ -1,0 +1,87 @@
+<section class="pagina container">
+  <a class="voltar" routerLink="/servicos"><span class="material-symbols-outlined">arrow_back</span> Voltar</a>
+
+  @if (carregando()) {
+    <div class="carregando"><div class="esq grande"></div><div class="esq"></div></div>
+  } @else if (erro() === 'nao-encontrado') {
+    <div class="estado">
+      <span class="material-symbols-outlined">search_off</span>
+      <p>Serviço não encontrado ou não está mais disponível.</p>
+      <a class="btn btn-azul" routerLink="/servicos">Ver outros serviços</a>
+    </div>
+  } @else if (erro() === 'falha') {
+    <div class="estado">
+      <span class="material-symbols-outlined">cloud_off</span>
+      <p>Não foi possível carregar o serviço.</p>
+      <button class="btn btn-azul" type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else if (servico(); as servico) {
+    <div class="colunas">
+      <div class="principal">
+        <div class="imagem-servico">
+          <img [src]="imagemServico(servico.categoria.nome)" [alt]="servico.categoria.nome" (error)="imagemErro($event)" />
+        </div>
+        <p class="trilha">{{ servico.categoria.nome }} › {{ servico.subcategoria.nome }}</p>
+        <h1>{{ servico.titulo }}</h1>
+
+        <div class="prestador-linha">
+          <a [routerLink]="['/profissionais', servico.prestador.id]" class="quem">
+            <span class="avatar medio">{{ servico.prestador.nome | iniciais }}</span>
+            <span>
+              <strong>{{ servico.prestador.nome }}
+                @if (servico.prestador.verificado) { <span class="material-symbols-outlined verificado-icone" aria-label="Verificado">verified</span> }
+              </strong>
+              @if (servico.prestador.cidade) {
+                <small><span class="material-symbols-outlined">location_on</span>{{ servico.prestador.cidade }}{{ servico.prestador.uf ? ' - ' + servico.prestador.uf : '' }}</small>
+              }
+            </span>
+          </a>
+        </div>
+
+        <h2>Sobre o serviço</h2>
+        @if (servico.descricao) {
+          <p class="descricao">{{ servico.descricao }}</p>
+        } @else {
+          <p class="aviso">O profissional não escreveu uma descrição.</p>
+        }
+
+        <ul class="checks">
+          <li><span class="material-symbols-outlined">check_circle</span> Cobrança: {{ nomeCobranca[servico.tipoCobranca] }}</li>
+          <li><span class="material-symbols-outlined">check_circle</span> Categoria: {{ servico.categoria.nome }} · {{ servico.subcategoria.nome }}</li>
+          @if (servico.prestador.verificado) { <li><span class="material-symbols-outlined">check_circle</span> Profissional com perfil verificado</li> }
+          <li><span class="material-symbols-outlined">check_circle</span> O profissional responde em até 7 dias</li>
+        </ul>
+
+        @if (disponibilidades(); as lista) {
+          <h2>Horários de atendimento</h2>
+          <ul class="horarios">
+            @for (d of lista; track d.id) { <li>{{ descreverDisponibilidade(d) }}</li> }
+            @empty { <li class="aviso">Sem horários cadastrados.</li> }
+          </ul>
+        }
+
+        @if (solicitando()) {
+          <app-solicitar id="solicitar" [servico]="servico" [disponibilidades]="disponibilidades()" (fechar)="solicitando.set(false)" />
+        }
+      </div>
+
+      <aside class="lateral">
+        <div class="cartao-preco">
+          <small>A partir de</small>
+          <p class="preco">{{ servico.preco | currency: 'BRL' : 'symbol' : '1.0-2' }}<span>{{ sufixoCobranca[servico.tipoCobranca] }}</span></p>
+
+          @if (ehMeuServico()) {
+            <p class="aviso">Este serviço é seu.</p>
+          } @else if (!solicitando()) {
+            <button class="btn btn-limao btn-bloco solicitar" type="button" (click)="solicitar()">Contratar agora</button>
+          } @else {
+            <p class="aviso">Preencha o pedido ao lado.</p>
+          }
+          <p class="ou">Ou conheça o profissional</p>
+          <a class="btn btn-contorno btn-bloco" [routerLink]="['/profissionais', servico.prestador.id]">Ver perfil</a>
+          <p class="seguro"><span class="material-symbols-outlined">verified_user</span> Você acompanha o pedido, o aceite e as contrapropostas pela plataforma.</p>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

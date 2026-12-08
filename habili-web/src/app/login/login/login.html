@@ -1,0 +1,47 @@
+<main class="auth">
+  <div class="auth-marca">
+    <a routerLink="/" aria-label="HABILI, página inicial"><app-logo tamanho="grande" /></a>
+    <h2>Conecte-se.<br />Realize mais.</h2>
+  </div>
+
+  <div class="auth-form">
+    <div class="auth-conteudo">
+      <div class="auth-abas" role="tablist">
+        <a class="ativo" role="tab" aria-selected="true" routerLink="/login">Entrar</a>
+        <a role="tab" aria-selected="false" routerLink="/clientes/cadastro">Cadastrar</a>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        <label class="rotulo-campo" for="login-email">E-mail</label>
+        <mat-form-field appearance="outline" class="campo">
+          <input id="login-email" matInput type="email" formControlName="email" placeholder="Digite seu e-mail" autocomplete="email" required />
+          @if (form.controls.email.hasError('required')) { <mat-error>Informe o e-mail.</mat-error> }
+          @else if (form.controls.email.hasError('email')) { <mat-error>E-mail inválido.</mat-error> }
+        </mat-form-field>
+
+        <label class="rotulo-campo" for="login-senha">Senha</label>
+        <mat-form-field appearance="outline" class="campo">
+          <input id="login-senha" matInput [type]="mostrarSenha() ? 'text' : 'password'" formControlName="senha" placeholder="Digite sua senha" autocomplete="current-password" required />
+          <button mat-icon-button matSuffix type="button" (click)="mostrarSenha.set(!mostrarSenha())" [attr.aria-label]="mostrarSenha() ? 'Esconder senha' : 'Mostrar senha'">
+            <mat-icon>{{ mostrarSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.senha.hasError('required')) { <mat-error>Informe a senha.</mat-error> }
+        </mat-form-field>
+
+        <div class="opcoes">
+          <label class="lembrar"><input type="checkbox" [checked]="lembrar()" (change)="lembrar.set($any($event.target).checked)" /> Lembrar de mim</label>
+          <button type="button" class="esqueci" (click)="esqueciSenha()">Esqueceu a senha?</button>
+        </div>
+
+        @if (entrando()) { <mat-progress-bar mode="indeterminate" aria-label="Entrando" /> }
+        <button class="btn btn-limao btn-bloco" type="submit" [disabled]="entrando()">Entrar</button>
+      </form>
+
+      <p class="ou"><span>ou continue com</span></p>
+      <div class="sociais">
+        <button type="button" class="social" (click)="loginSocial('Google')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.4z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 5.4c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3c.9-2.7 3.4-4.4 6.4-4.4z"/></svg> Google</button>
+        <button type="button" class="social" (click)="loginSocial('Microsoft')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg> Microsoft</button>
+      </div>
+    </div>
+  </div>
+</main>

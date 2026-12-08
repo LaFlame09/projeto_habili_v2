@@ -1,0 +1,24 @@
+:host { display: inline-block; line-height: 1; }
+
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--hb-fonte);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+}
+.escuro { color: var(--hb-marinho); }
+.logo[data-tamanho='pequeno'] { font-size: 20px; }
+.logo[data-tamanho='grande'] { font-size: 44px; }
+.logo[data-tamanho='enorme'] { font-size: 72px; }
+
+.a {
+  width: 0.82em;
+  height: 0.7em; // altura das maiúsculas da Montserrat
+  margin: 0 0.04em;
+  .corpo { fill: currentColor; }
+  .triangulo { fill: var(--hb-limao); }
+}

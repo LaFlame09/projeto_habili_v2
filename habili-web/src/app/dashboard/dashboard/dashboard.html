@@ -1,0 +1,75 @@
+<section class="painel">
+  <header class="topo">
+    <div>
+      <h1>Olá, {{ primeiroNome() }}!</h1>
+      <p>{{ prestador.ehPrestador() ? 'Veja seu desempenho e os próximos serviços.' : 'Confira suas contratações e acompanhe o andamento.' }}</p>
+    </div>
+    <div class="topo-acoes">
+      <button type="button" class="btn btn-contorno btn-pequeno" (click)="carregar()" aria-label="Atualizar"><span class="material-symbols-outlined">refresh</span></button>
+      <a class="avatar-link" routerLink="/minha-conta" [attr.aria-label]="'Conta de ' + auth.usuario()?.nome"><span class="avatar">{{ auth.usuario()?.nome | iniciais }}</span></a>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="cartoes"><div class="esq"></div><div class="esq"></div><div class="esq"></div></div>
+  } @else if (erro()) {
+    <div class="estado">
+      <span class="material-symbols-outlined">cloud_off</span>
+      <p>Não foi possível carregar seus dados.</p>
+      <button type="button" class="btn btn-azul" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    @if (prestador.ehPrestador()) {
+      <div class="cartoes">
+        <article class="numero"><span class="icone azul"><span class="material-symbols-outlined">task_alt</span></span><div><small>Serviços realizados</small><strong>{{ realizados() }}</strong></div></article>
+        <article class="numero"><span class="icone amarelo"><span class="material-symbols-outlined">pending_actions</span></span><div><small>Pedidos aguardando você</small><strong>{{ pendentes() }}</strong></div></article>
+        <article class="numero"><span class="icone verde"><span class="material-symbols-outlined">payments</span></span><div><small>Ganhos totais</small><strong>{{ ganhos() | currency: 'BRL' }}</strong></div></article>
+      </div>
+
+      <div class="secao-titulo"><h2>Próximos serviços</h2><a routerLink="/pedidos/recebidos">Ver todos <span class="material-symbols-outlined">arrow_forward</span></a></div>
+      <div class="lista">
+        @for (c of proximos(); track c.id) {
+          <a class="item" routerLink="/pedidos/recebidos">
+            <span class="avatar">{{ c.cliente.nome | iniciais }}</span>
+            <div class="meio"><strong>{{ c.servico.titulo }}</strong><small>Cliente: {{ c.cliente.nome }}</small></div>
+            <span class="data">{{ periodo(c) }}</span>
+            <span class="status status-ACEITA">Confirmado</span>
+          </a>
+        } @empty {
+          <div class="vazio"><span class="material-symbols-outlined">event_available</span><p>Nenhum serviço agendado. Aceite pedidos para vê-los aqui.</p><a class="btn btn-azul btn-pequeno" routerLink="/pedidos/recebidos">Pedidos recebidos</a></div>
+        }
+      </div>
+    } @else {
+      <div class="cartoes">
+        <article class="numero"><span class="icone azul"><span class="material-symbols-outlined">assignment</span></span><div><small>Contratações ativas</small><strong>{{ clienteAtivas() }}</strong></div></article>
+        <article class="numero"><span class="icone verde"><span class="material-symbols-outlined">task_alt</span></span><div><small>Serviços concluídos</small><strong>{{ clienteConcluidas() }}</strong></div></article>
+        <article class="numero"><span class="icone amarelo"><span class="material-symbols-outlined">payments</span></span><div><small>Total investido</small><strong>{{ clienteGasto() | currency: 'BRL' }}</strong></div></article>
+      </div>
+
+      <div class="secao-titulo"><h2>Minhas contratações</h2><a routerLink="/pedidos">Ver todas <span class="material-symbols-outlined">arrow_forward</span></a></div>
+      <div class="lista">
+        @for (c of recentes(); track c.id) {
+          <a class="item" routerLink="/pedidos">
+            <span class="avatar limao">{{ c.prestador.nome | iniciais }}</span>
+            <div class="meio"><strong>{{ c.servico.titulo }}</strong><small>Com {{ c.prestador.nome }}</small></div>
+            <span class="data">{{ periodo(c) }}</span>
+            <span class="status" [class]="'status-' + c.status">{{ nomeStatus[c.status] }}</span>
+          </a>
+        } @empty {
+          <div class="vazio"><span class="material-symbols-outlined">search</span><p>Você ainda não contratou nenhum serviço.</p><a class="btn btn-limao btn-pequeno" routerLink="/servicos">Explorar serviços</a></div>
+        }
+      </div>
+    }
+
+    @if (admin() && indicadores(); as d) {
+      <div class="secao-titulo"><h2>Visão geral da plataforma</h2></div>
+      <div class="cartoes cinco">
+        <article class="numero"><span class="icone azul"><span class="material-symbols-outlined">groups</span></span><div><small>Usuários</small><strong>{{ d.totalUsuarios }}</strong></div></article>
+        <article class="numero"><span class="icone verde"><span class="material-symbols-outlined">engineering</span></span><div><small>Prestadores</small><strong>{{ d.totalPrestadores }}</strong></div></article>
+        <article class="numero"><span class="icone azul"><span class="material-symbols-outlined">handyman</span></span><div><small>Serviços ativos</small><strong>{{ d.servicosAtivos }}</strong></div></article>
+        <article class="numero"><span class="icone amarelo"><span class="material-symbols-outlined">pending_actions</span></span><div><small>Pedidos pendentes</small><strong>{{ d.pedidosPendentes }}</strong></div></article>
+        <article class="numero"><span class="icone verde"><span class="material-symbols-outlined">task_alt</span></span><div><small>Concluídas</small><strong>{{ d.contratacoesConcluidas }}</strong></div></article>
+      </div>
+    }
+  }
+</section>

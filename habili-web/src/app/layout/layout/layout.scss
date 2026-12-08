@@ -1,0 +1,82 @@
+:host { display: block; }
+.casca { min-height: 100vh; display: flex; flex-direction: column; }
+
+// ===== Cabeçalho =====
+.cabecalho {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(16, 29, 53, 0.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.barra { display: flex; align-items: center; gap: 32px; min-height: 68px; }
+.link-logo { display: inline-flex; text-decoration: none; }
+.menu {
+  display: flex; gap: 28px; margin-left: 12px;
+  a {
+    position: relative; color: rgba(255, 255, 255, 0.82); text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 8px 0;
+    &:hover { color: #fff; }
+    &.ativo { color: var(--hb-limao); &::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--hb-limao); border-radius: 2px; } }
+  }
+}
+.acoes { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.icone-busca { color: #fff; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; &:hover { background: rgba(255, 255, 255, 0.1); } }
+.avatar-link { display: inline-flex; text-decoration: none; .avatar { width: 40px; height: 40px; font-size: 14px; border: 2px solid rgba(255, 255, 255, 0.35); } }
+
+// ===== Corpo =====
+.corpo { flex: 1; display: block; min-width: 0; }
+.conteudo { min-width: 0; }
+
+// ===== Área logada (desktop): menu lateral, sem cabeçalho público =====
+@media (min-width: 901px) {
+  .area {
+    .cabecalho, .rodape { display: none; }
+    .corpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+    .lateral { display: flex; }
+  }
+}
+.lateral {
+  display: none; position: sticky; top: 0; height: 100vh; flex-direction: column; gap: 28px;
+  padding: 26px 16px; background: linear-gradient(180deg, var(--hb-marinho), #0b1428); color: #fff;
+  .link-logo { padding: 0 10px; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  a, button {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 0; background: transparent;
+    color: rgba(255, 255, 255, 0.78); font: 600 13.5px var(--hb-fonte); text-decoration: none; cursor: pointer; text-align: left;
+    .material-symbols-outlined { font-size: 21px; }
+    &:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    &.ativo { background: var(--hb-azul); color: #fff; }
+    &:focus-visible { outline: 2px solid var(--hb-limao); }
+  }
+  .fim { margin-top: auto; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px; }
+}
+
+// ===== Rodapé =====
+.rodape {
+  background: var(--hb-marinho); color: rgba(255, 255, 255, 0.75); padding: 40px 0 32px; text-align: center;
+  .container { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  p { margin: 0; font-size: 14px; strong { color: var(--hb-limao); } }
+  nav { display: flex; gap: 24px; a { color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; &:hover { color: var(--hb-limao); } } }
+  small { opacity: 0.6; }
+}
+
+// ===== Barra inferior (celular) =====
+.inferior { display: none; }
+
+@media (max-width: 900px) {
+  .menu, .painel-link, .icone-busca { display: none; }
+  .barra { gap: 12px; min-height: 60px; }
+  .casca { padding-bottom: 68px; }
+  .inferior {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr);
+    background: #fff; border-top: 1px solid var(--hb-linha); box-shadow: 0 -4px 20px rgba(16, 29, 53, 0.08);
+    padding-bottom: env(safe-area-inset-bottom);
+    a {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 8px; color: #7b869c; text-decoration: none; font-size: 11px; font-weight: 600;
+      .material-symbols-outlined { font-size: 24px; }
+      &.ativo { color: var(--hb-azul); .material-symbols-outlined { font-variation-settings: 'FILL' 1; } }
+    }
+  }
+}
+@media (max-width: 420px) { .cadastrar { display: none; } }
+
+.solo { .cabecalho, .rodape { display: none; } }
+@media (max-width: 900px) { .solo .inferior { display: none; } .solo { padding-bottom: 0; } }

@@ -1,0 +1,29 @@
+:host { display: block; }
+.largo { max-width: 720px; }
+.linha { display: grid; row-gap: 2px; }
+.duas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
+.espaco-acima { margin-top: 14px; }
+.rotulo-documento { display: flex; justify-content: space-between; align-items: flex-start;
+  mat-button-toggle-group { --mat-button-toggle-height: 24px; --mat-button-toggle-label-text-size: 11px; --mat-button-toggle-shape: 8px; margin-top: -2px; } }
+.documento-upload { display: flex; gap: 14px; align-items: flex-start; .area-upload { flex: 1; } }
+.area-upload {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 96px; padding: 12px;
+  border: 1.5px dashed var(--hb-borda); border-radius: 12px; background: var(--hb-nuvem); font-size: 13px; text-align: center; cursor: pointer; overflow-wrap: anywhere;
+  &:hover, &:focus-within { border-color: var(--hb-azul); }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+}
+.icone-upload { display: grid; place-items: center; width: 44px; height: 36px; margin-bottom: 4px; border-radius: 10px; background: var(--hb-azul-claro); color: var(--hb-azul); }
+.clique, .nome-arquivo { color: var(--hb-azul); font-weight: 600; }
+.aceitos { padding: 10px 14px; border-radius: 12px; background: var(--hb-nuvem); font-size: 12px;
+  p { margin: 0 0 4px; font-weight: 600; } ul { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+  mat-icon { width: 14px; height: 14px; font-size: 14px; color: #3fae1f; } }
+.coluna-direita { max-width: 320px; }
+.legenda { margin: 6px 0 0; font-size: 11.5px; color: var(--hb-suave); }
+.rodape-form { margin-top: 20px; align-items: start; }
+.aceites { display: flex; flex-direction: column; --mat-checkbox-label-text-size: 12px; }
+.criar { margin-top: 4px; }
+.erro-texto { margin: 4px 0; color: var(--hb-erro); font-size: 12px; }
+.recuo { margin-left: 40px; }
+@media (max-width: 760px) { .duas, .tres { grid-template-columns: minmax(0, 1fr); } .coluna-direita { max-width: none; } .documento-upload { flex-direction: column; align-items: stretch; } }

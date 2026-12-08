@@ -1,0 +1,26 @@
+:host { display: block; }
+.pagina { padding-top: 24px; padding-bottom: 64px; }
+.voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--hb-azul); font-weight: 700; font-size: 14px; text-decoration: none; margin-bottom: 16px; .material-symbols-outlined { font-size: 20px; } }
+.colunas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+.imagem-servico { border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 8; background: var(--hb-nuvem-2); box-shadow: var(--hb-sombra); img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+.trilha { margin: 18px 0 4px; font-size: 13px; color: var(--hb-suave); font-weight: 600; }
+h1 { margin: 0 0 16px; font-size: clamp(24px, 3.4vw, 34px); font-weight: 800; line-height: 1.15; }
+h2 { margin: 28px 0 10px; font-size: 18px; font-weight: 800; }
+.descricao { margin: 0; white-space: pre-line; line-height: 1.65; color: #33405a; }
+.prestador-linha .quem { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; strong { display: block; font-size: 15px; } small { display: flex; align-items: center; gap: 2px; color: var(--hb-suave); font-size: 12.5px; .material-symbols-outlined { font-size: 15px; } } }
+.checks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; li { display: flex; align-items: center; gap: 8px; font-size: 14px; .material-symbols-outlined { color: #3fae1f; font-size: 20px; font-variation-settings: 'FILL' 1; } } }
+.horarios { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; li { padding: 6px 12px; border-radius: 999px; background: var(--hb-azul-claro); color: var(--hb-azul); font-size: 12.5px; font-weight: 600; } }
+.lateral { position: sticky; top: 90px; }
+.cartao-preco {
+  background: #fff; border: 1px solid var(--hb-linha); border-radius: 20px; padding: 22px; box-shadow: var(--hb-sombra);
+  small { color: var(--hb-suave); font-weight: 600; }
+  .preco { margin: 2px 0 16px; font-size: 34px; font-weight: 800; span { font-size: 14px; color: var(--hb-suave); font-weight: 600; margin-left: 4px; } }
+  .ou { margin: 14px 0 10px; text-align: center; color: var(--hb-suave); font-size: 13px; }
+  .seguro { display: flex; gap: 8px; margin: 18px 0 0; font-size: 12px; color: var(--hb-suave); line-height: 1.45; .material-symbols-outlined { font-size: 18px; color: var(--hb-azul); flex: none; } }
+}
+.carregando { display: grid; gap: 16px; .esq { height: 120px; border-radius: 16px; background: #e9eef7; } .grande { height: 260px; } }
+@media (max-width: 900px) {
+  .colunas { grid-template-columns: 1fr; gap: 20px; }
+  .lateral { position: static; order: -1; }
+  .imagem-servico { aspect-ratio: 16 / 10; }
+}

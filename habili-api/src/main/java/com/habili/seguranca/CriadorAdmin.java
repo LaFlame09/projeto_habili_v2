@@ -1,0 +1,71 @@
+package com.habili.seguranca;
+
+import java.util.Locale;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import com.habili.entidades.Usuario;
+import com.habili.entidades.enums.Perfil;
+import com.habili.entidades.enums.StatusUsuario;
+import com.habili.repositorios.UsuarioRepositorio;
+
+// cria o ADMIN inicial ao subir a aplicação
+@Component
+public class CriadorAdmin implements ApplicationRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(CriadorAdmin.class);
+
+    private final UsuarioRepositorio repositorio;
+    private final PasswordEncoder passwordEncoder;
+    private final String email;
+    private final String senha;
+
+    public CriadorAdmin(UsuarioRepositorio repositorio, PasswordEncoder passwordEncoder,
+            @Value("${habili.admin.email:}") String email, @Value("${habili.admin.senha:}") String senha) {
+        this.repositorio = repositorio;
+        this.passwordEncoder = passwordEncoder;
+        this.email = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        this.senha = senha == null ? "" : senha;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        if (repositorio.existsByPerfil(Perfil.ADMIN)) {
+            log.info("ADMIN já existe: nenhum ADMIN novo foi criado.");
+            return;
+        }
+        if (email.isBlank() || senha.isBlank()) {
+            log.warn("Não existe nenhum ADMIN e as variáveis HABILI_ADMIN_EMAIL e HABILI_ADMIN_SENHA "
+                    + "não estão definidas: ADMIN não criado. Rotas só de ADMIN (ex.: POST /categorias) "
+                    + "ficarão inacessíveis até que um ADMIN exista.");
+            return;
+        }
+        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            log.error("HABILI_ADMIN_EMAIL não é um e-mail válido: ADMIN não criado.");
+            return;
+        }
+        if (senha.length() < 8 || senha.length() > 72) {
+            log.error("HABILI_ADMIN_SENHA deve ter entre 8 e 72 caracteres: ADMIN não criado.");
+            return;
+        }
+        // não usa e-mail que já tem conta
+        if (repositorio.existsByEmail(email)) {
+            log.error("Já existe uma conta comum com o e-mail {}: ADMIN não criado. Use outro e-mail.", email);
+            return;
+        }
+        Usuario admin = new Usuario();
+        admin.setNome("Administrador");
+        admin.setEmail(email);
+        admin.setSenhaHash(passwordEncoder.encode(senha));
+        admin.setPerfil(Perfil.ADMIN);
+        admin.setStatus(StatusUsuario.ATIVO);
+        repositorio.save(admin);
+        log.info("ADMIN criado com o e-mail {}.", email);
+    }
+}

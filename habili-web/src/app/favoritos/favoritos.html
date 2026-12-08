@@ -1,0 +1,24 @@
+<section class="pagina">
+  <h1>Favoritos</h1>
+  <p class="sub">Serviços e profissionais que você salvou neste navegador.</p>
+
+  @if (carregando()) {
+    <div class="esq"></div>
+  } @else {
+    <h2>Serviços</h2>
+    <div class="grade">
+      @for (s of servicosSalvos(); track s.id) { <app-cartao-servico [servico]="s" /> }
+      @empty { <div class="estado"><span class="material-symbols-outlined">favorite</span><p>Nenhum serviço salvo ainda.</p><a class="btn btn-azul" routerLink="/servicos">Explorar serviços</a></div> }
+    </div>
+
+    <h2>Profissionais</h2>
+    <div class="profs">
+      @for (p of profissionaisSalvos(); track p.id) {
+        <a class="prof" [routerLink]="['/profissionais', p.id]">
+          <span class="avatar">{{ p.nome | iniciais }}</span>
+          <span><strong>{{ p.nome }}</strong><small>{{ p.categorias.join(' · ') }}</small></span>
+        </a>
+      } @empty { <p class="aviso">Nenhum profissional salvo ainda.</p> }
+    </div>
+  }
+</section>

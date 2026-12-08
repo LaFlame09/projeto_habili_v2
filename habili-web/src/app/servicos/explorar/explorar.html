@@ -1,0 +1,74 @@
+<section class="banner">
+  <div class="onda-marca" aria-hidden="true"></div>
+  <div class="container">
+    <h1>Explore serviços</h1>
+    <p>Encontre o serviço ideal para você.</p>
+    <form class="linha-busca" role="search" (submit)="buscar($event, campo.value)">
+      <label class="busca">
+        <span class="material-symbols-outlined">search</span>
+        <input #campo type="search" placeholder="Buscar serviços..." aria-label="Buscar serviços" [value]="busca()" />
+      </label>
+      <button type="button" class="btn btn-contorno-claro botao-filtros" (click)="filtrosAbertos.set(!filtrosAbertos())" [attr.aria-expanded]="filtrosAbertos()">
+        <span class="material-symbols-outlined">tune</span> Filtros
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="folha">
+  <div class="container grade-pagina">
+    <aside class="filtros" [class.aberto]="filtrosAbertos()" aria-label="Filtros">
+      <h2>Categorias</h2>
+      <ul>
+        <li><button type="button" [class.ativo]="!grupo()" (click)="escolherGrupo('')"><span class="material-symbols-outlined">apps</span> Todas as categorias</button></li>
+        @for (g of grupos; track g.chave) {
+          <li><button type="button" [class.ativo]="grupo() === g.chave" (click)="escolherGrupo(g.chave)"><span class="material-symbols-outlined">{{ g.icone }}</span> {{ g.nome }}</button></li>
+        }
+      </ul>
+      <h2>Preço</h2>
+      <select class="entrada" aria-label="Faixa de preço" [value]="faixa()" (change)="faixa.set($any($event.target).value)">
+        @for (f of faixas; track f.chave) { <option [value]="f.chave" [selected]="faixa() === f.chave">{{ f.nome }}</option> }
+      </select>
+    </aside>
+
+    <div class="resultados">
+      @if (categoriasDoGrupo().length > 1) {
+        <div class="chips" role="group" aria-label="Refinar por categoria">
+          <button type="button" [class.ativo]="categoriaId() === null" (click)="categoriaId.set(null)">Todas de {{ nomeGrupo() }}</button>
+          @for (c of categoriasDoGrupo(); track c.id) {
+            <button type="button" [class.ativo]="categoriaId() === c.id" (click)="categoriaId.set(c.id)">{{ c.nome }}</button>
+          }
+        </div>
+      }
+
+      @if (busca() || grupo()) {
+        <p class="resumo">
+          {{ filtrados().length }} {{ filtrados().length === 1 ? 'resultado' : 'resultados' }}
+          @if (busca()) { para "<strong>{{ busca() }}</strong>" }
+          <button type="button" class="limpar" (click)="limpar()">Limpar filtros</button>
+        </p>
+      }
+
+      @if (carregando()) {
+        <div class="grade">@for (i of [1, 2, 3, 4]; track i) { <div class="esqueleto"></div> }</div>
+      } @else if (erro()) {
+        <div class="estado">
+          <span class="material-symbols-outlined">cloud_off</span>
+          <p>Não foi possível carregar os serviços.</p>
+          <button type="button" class="btn btn-azul" (click)="carregar()">Tentar de novo</button>
+        </div>
+      } @else {
+        <div class="grade">
+          @for (s of filtrados(); track s.id) { <app-cartao-servico [servico]="s" /> }
+          @empty {
+            <div class="estado">
+              <span class="material-symbols-outlined">search_off</span>
+              <p>Nenhum serviço encontrado com esses filtros.</p>
+              <button type="button" class="btn btn-contorno" (click)="limpar()">Limpar filtros</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

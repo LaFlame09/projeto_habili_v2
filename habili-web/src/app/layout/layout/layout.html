@@ -1,0 +1,89 @@
+<div class="casca" [class.area]="area() && !!auth.usuario()" [class.solo]="solo()">
+  <!-- ===== Cabeçalho público ===== -->
+  <header class="cabecalho">
+    <div class="container barra">
+      <a routerLink="/" class="link-logo" aria-label="HABILI, página inicial"><app-logo tamanho="pequeno" /></a>
+
+      <nav class="menu" aria-label="Principal">
+        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Início</a>
+        <a routerLink="/servicos" routerLinkActive="ativo">Serviços</a>
+        <a routerLink="/profissionais" routerLinkActive="ativo">Profissionais</a>
+        <a routerLink="/sobre" routerLinkActive="ativo">Sobre</a>
+      </nav>
+
+      <div class="acoes">
+        <a class="icone-busca" routerLink="/servicos" aria-label="Buscar serviços"><span class="material-symbols-outlined">search</span></a>
+        @if (auth.usuario(); as usuario) {
+          <a class="btn btn-contorno-claro btn-pequeno painel-link" routerLink="/dashboard">Meu painel</a>
+          <a class="avatar-link" routerLink="/dashboard" [attr.aria-label]="'Conta de ' + usuario.nome">
+            <span class="avatar">{{ usuario.nome | iniciais }}</span>
+          </a>
+        } @else {
+          <a class="btn btn-azul btn-pequeno" routerLink="/login">Entrar</a>
+          <a class="btn btn-limao btn-pequeno cadastrar" routerLink="/clientes/cadastro">Cadastrar</a>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="corpo">
+    <!-- ===== Menu lateral (área logada, desktop) ===== -->
+    @if (area() && auth.usuario(); as usuario) {
+      <aside class="lateral" aria-label="Menu da conta">
+        <a routerLink="/" class="link-logo" aria-label="HABILI, página inicial"><app-logo /></a>
+        <nav>
+          <a routerLink="/dashboard" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
+            <span class="material-symbols-outlined">{{ prestador.ehPrestador() ? 'space_dashboard' : 'home' }}</span>
+            {{ prestador.ehPrestador() ? 'Meu painel' : 'Início' }}
+          </a>
+          @if (prestador.ehPrestador()) {
+            <a routerLink="/meus-servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">handyman</span> Meus serviços</a>
+            <a routerLink="/minha-disponibilidade" routerLinkActive="ativo"><span class="material-symbols-outlined">calendar_month</span> Agenda</a>
+            <a routerLink="/pedidos/recebidos" routerLinkActive="ativo"><span class="material-symbols-outlined">inbox</span> Pedidos recebidos</a>
+          }
+          <a routerLink="/pedidos" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
+            <span class="material-symbols-outlined">receipt_long</span> Minhas contratações
+          </a>
+          <a routerLink="/favoritos" routerLinkActive="ativo"><span class="material-symbols-outlined">favorite</span> Favoritos</a>
+          @if (!prestador.ehPrestador()) {
+            <a routerLink="/tornar-prestador" routerLinkActive="ativo"><span class="material-symbols-outlined">work</span> Seja um profissional</a>
+          }
+          @if (usuario.perfil === 'ADMIN') {
+            <a routerLink="/gestao-categorias" routerLinkActive="ativo"><span class="material-symbols-outlined">category</span> Categorias</a>
+          }
+          <a routerLink="/minha-conta" routerLinkActive="ativo"><span class="material-symbols-outlined">settings</span> Configurações</a>
+        </nav>
+        <div class="fim">
+          <a routerLink="/servicos"><span class="material-symbols-outlined">travel_explore</span> Explorar serviços</a>
+          <button type="button" (click)="sair()"><span class="material-symbols-outlined">logout</span> Sair</button>
+        </div>
+      </aside>
+    }
+
+    <main class="conteudo">
+      <router-outlet />
+    </main>
+  </div>
+
+  <!-- ===== Rodapé público ===== -->
+  <footer class="rodape">
+    <div class="container">
+      <app-logo tamanho="pequeno" />
+      <p>Talento que <strong>conecta.</strong></p>
+      <nav aria-label="Rodapé">
+        <a routerLink="/servicos">Serviços</a>
+        <a routerLink="/profissionais">Profissionais</a>
+        <a routerLink="/sobre">Sobre</a>
+      </nav>
+      <small>© {{ ano }} HABILI. Todos os direitos reservados.</small>
+    </div>
+  </footer>
+
+  <!-- ===== Barra inferior (celular) ===== -->
+  <nav class="inferior" aria-label="Navegação do aplicativo">
+    <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }"><span class="material-symbols-outlined">home</span>Início</a>
+    <a routerLink="/servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">grid_view</span>Serviços</a>
+    <a routerLink="/favoritos" routerLinkActive="ativo"><span class="material-symbols-outlined">favorite</span>Favoritos</a>
+    <a [routerLink]="auth.usuario() ? '/dashboard' : '/login'" routerLinkActive="ativo"><span class="material-symbols-outlined">person</span>Perfil</a>
+  </nav>
+</div>

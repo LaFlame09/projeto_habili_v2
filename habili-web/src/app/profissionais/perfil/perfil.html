@@ -1,0 +1,67 @@
+<section class="pagina container">
+  <a class="voltar" routerLink="/profissionais"><span class="material-symbols-outlined">arrow_back</span> Profissionais</a>
+
+  @if (carregando()) {
+    <div class="esq"></div>
+  } @else if (erro()) {
+    <div class="estado">
+      <span class="material-symbols-outlined">{{ erro() === 'nao-encontrado' ? 'person_off' : 'cloud_off' }}</span>
+      <p>{{ erro() === 'nao-encontrado' ? 'Profissional não encontrado.' : 'Não foi possível carregar o perfil.' }}</p>
+      <a class="btn btn-azul" routerLink="/profissionais">Ver profissionais</a>
+    </div>
+  } @else if (perfil(); as p) {
+    <div class="topo">
+      <div class="cartao identidade">
+        <span class="avatar grande">{{ p.nome | iniciais }}</span>
+        <div class="dados">
+          <h1>{{ p.nome }} @if (p.verificado) { <span class="material-symbols-outlined verificado-icone" aria-label="Perfil verificado">verified</span> }</h1>
+          <p class="cats">{{ p.categorias.join(' · ') || 'Profissional' }}</p>
+          <p class="local">
+            @if (p.cidade) { <span><span class="material-symbols-outlined">location_on</span>{{ p.cidade }}{{ p.uf ? ' - ' + p.uf : '' }}</span> }
+            @if (p.raioAtendimentoKm) { <span><span class="material-symbols-outlined">near_me</span>Atende em até {{ p.raioAtendimentoKm }} km</span> }
+          </p>
+          <div class="selos">
+            @if (p.verificado) { <span class="selo"><span class="material-symbols-outlined">shield</span> Verificado</span> }
+            @if (p.agendaCheia) { <span class="selo aviso-selo">Agenda cheia</span> } @else { <span class="selo selo-azul">Agenda aberta</span> }
+          </div>
+        </div>
+      </div>
+
+      <aside class="cartao preco-card">
+        @if (p.menorPreco != null) {
+          <small>A partir de</small>
+          <p class="preco">{{ p.menorPreco | currency: 'BRL' : 'symbol' : '1.0-2' }}<span>{{ p.tipoCobrancaMenorPreco ? sufixo[p.tipoCobrancaMenorPreco] : '' }}</span></p>
+        }
+        <button type="button" class="btn btn-limao btn-bloco" [disabled]="!servicos().length" (click)="solicitar()">Solicitar serviço</button>
+        <button type="button" class="btn btn-contorno btn-bloco" [class.salvo]="favoritos.profissionalFavorito(p.id)" (click)="favoritos.alternarProfissional(p.id)">
+          <span class="material-symbols-outlined">{{ favoritos.profissionalFavorito(p.id) ? 'favorite' : 'favorite_border' }}</span>
+          {{ favoritos.profissionalFavorito(p.id) ? 'Salvo' : 'Salvar' }}
+        </button>
+      </aside>
+    </div>
+
+    <ul class="numeros">
+      <li><strong>{{ p.servicosConcluidos }}</strong><span>serviços concluídos</span></li>
+      <li><strong>{{ p.servicosAtivos }}</strong><span>{{ p.servicosAtivos === 1 ? 'serviço ativo' : 'serviços ativos' }}</span></li>
+      <li><strong>{{ anosNaPlataforma() > 0 ? anosNaPlataforma() + (anosNaPlataforma() === 1 ? ' ano' : ' anos') : 'Novo' }}</strong><span>na plataforma</span></li>
+    </ul>
+
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" [class.ativo]="aba() === 'sobre'" [attr.aria-selected]="aba() === 'sobre'" (click)="aba.set('sobre')">Sobre</button>
+      <button type="button" role="tab" [class.ativo]="aba() === 'servicos'" [attr.aria-selected]="aba() === 'servicos'" (click)="aba.set('servicos')">Serviços ({{ servicos().length }})</button>
+    </div>
+
+    @if (aba() === 'sobre') {
+      <div class="cartao bloco">
+        <h2>Sobre {{ p.nome.split(' ')[0] }}</h2>
+        @if (p.biografia) { <p class="bio">{{ p.biografia }}</p> } @else { <p class="aviso">Este profissional ainda não escreveu uma apresentação.</p> }
+        <p class="aviso">Na HABILI desde {{ desdeTexto() }}.</p>
+      </div>
+    } @else {
+      <div id="servicos-do-perfil" class="grade">
+        @for (s of servicos(); track s.id) { <app-cartao-servico [servico]="s" /> }
+        @empty { <div class="estado"><span class="material-symbols-outlined">handyman</span><p>Nenhum serviço ativo no momento.</p></div> }
+      </div>
+    }
+  }
+</section>

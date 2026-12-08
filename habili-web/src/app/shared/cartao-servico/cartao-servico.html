@@ -1,0 +1,33 @@
+<a class="cartao" [routerLink]="['/servicos', servico().id]">
+  <div class="foto">
+    <img [src]="imagem()" [alt]="servico().categoria.nome" (error)="imagemErro($event)" loading="lazy" />
+    <button
+      type="button"
+      class="coracao"
+      [class.ativo]="favoritos.servicoFavorito(servico().id)"
+      [attr.aria-pressed]="favoritos.servicoFavorito(servico().id)"
+      [attr.aria-label]="favoritos.servicoFavorito(servico().id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'"
+      (click)="alternar($event)"
+    >
+      <span class="material-symbols-outlined">favorite</span>
+    </button>
+    <span class="etiqueta">{{ servico().categoria.nome }}</span>
+  </div>
+  <div class="corpo">
+    <h3>{{ servico().titulo }}</h3>
+    <p class="prestador">
+      {{ servico().prestador.nome }}
+      @if (servico().prestador.verificado) {
+        <span class="material-symbols-outlined verificado-icone" aria-label="Verificado">verified</span>
+      }
+    </p>
+    <div class="rodape">
+      <span class="local">
+        @if (servico().prestador.cidade) {
+          <span class="material-symbols-outlined">location_on</span>{{ servico().prestador.cidade }}
+        }
+      </span>
+      <strong class="preco">{{ servico().preco | currency: 'BRL' : 'symbol' : '1.0-2' }}<small>{{ sufixo[servico().tipoCobranca] }}</small></strong>
+    </div>
+  </div>
+</a>

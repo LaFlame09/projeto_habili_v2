@@ -1,0 +1,244 @@
+// Tema do Angular Material (Material 3), base para os componentes das telas internas.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$green-palette,
+      ),
+      typography: Montserrat,
+      density: 0,
+    )
+  );
+}
+
+// Identidade visual HABILI (paleta do guia de marca).
+:root {
+  --hb-marinho: #101d35; // Azul-Marinho
+  --hb-marinho-2: #16294a; // cartões sobre fundo escuro
+  --hb-marinho-3: #1d3560;
+  --hb-azul: #2864f0; // Azul Elétrico
+  --hb-azul-claro: #e6eeff;
+  --hb-limao: #b9f36b; // Verde-Limão
+  --hb-limao-escuro: #a3e04d;
+  --hb-verde-texto: #2f7d0f; // verde legível sobre fundo claro
+  --hb-verde-claro: #e9f9d3;
+  --hb-nuvem: #f5f7fb; // Branco Cloud
+  --hb-nuvem-2: #eaeff8;
+  --hb-texto: #101d35;
+  --hb-suave: #5b6780;
+  --hb-borda: #dde3ef;
+  --hb-linha: #e7ecf5;
+  --hb-erro: #d93a3f;
+  --hb-erro-claro: #fdecea;
+  --hb-aviso-claro: #fff4d6;
+  --hb-aviso: #8a6100;
+  --hb-sombra: 0 6px 24px rgba(16, 29, 53, 0.08);
+  --hb-raio: 14px;
+  --hb-fonte: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color-scheme: light;
+  background-color: var(--hb-nuvem);
+  color: var(--hb-texto);
+  font-family: var(--hb-fonte);
+  font-size: 15px;
+  margin: 0;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+
+  --mat-progress-bar-active-indicator-color: var(--hb-azul);
+  --mat-progress-bar-track-color: var(--hb-azul-claro);
+  --mat-checkbox-selected-icon-color: var(--hb-azul);
+  --mat-checkbox-selected-hover-icon-color: var(--hb-azul);
+  --mat-checkbox-selected-focus-icon-color: var(--hb-azul);
+  --mat-checkbox-selected-pressed-icon-color: var(--hb-azul);
+  --mat-app-background-color: var(--hb-nuvem);
+  --mat-sys-body-large-font: var(--hb-fonte);
+  --mat-sys-body-medium-font: var(--hb-fonte);
+  --mat-sys-label-large-font: var(--hb-fonte);
+  --mat-sys-title-medium-font: var(--hb-fonte);
+}
+
+h1, h2, h3, h4, p { font-family: var(--hb-fonte); }
+a { color: inherit; }
+button { font-family: inherit; }
+
+// Ícones (Material Symbols, auto-hospedado).
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  @media (max-width: 700px) { padding: 0 16px; }
+}
+
+// ===== Botões da marca (links e <button>) =====
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font: 700 14px/1 var(--hb-fonte);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s, background-color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) { transform: translateY(-1px); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+  &:focus-visible { outline: 3px solid var(--hb-azul); outline-offset: 2px; }
+  .material-symbols-outlined { font-size: 20px; }
+}
+.btn-limao { background: var(--hb-limao); color: var(--hb-marinho); &:hover:not(:disabled) { background: var(--hb-limao-escuro); } }
+.btn-azul { background: var(--hb-azul); color: #fff; &:hover:not(:disabled) { background: #1f56d6; } }
+.btn-escuro { background: var(--hb-marinho); color: #fff; }
+.btn-contorno { background: transparent; color: var(--hb-azul); border-color: var(--hb-azul); &:hover:not(:disabled) { background: var(--hb-azul-claro); } }
+.btn-contorno-claro { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.btn-bloco { width: 100%; }
+.btn-pequeno { min-height: 36px; padding: 0 16px; font-size: 13px; }
+
+// Botões do Angular Material nas telas internas
+.botao-verde,
+.botao-azul {
+  --mat-button-filled-container-shape: 999px;
+  --mat-button-filled-container-height: 42px;
+  --mat-button-filled-label-text-weight: 700;
+  --mat-button-filled-label-text-tracking: 0;
+}
+.botao-verde {
+  --mat-button-filled-container-color: var(--hb-limao);
+  --mat-button-filled-label-text-color: var(--hb-marinho);
+}
+.botao-azul {
+  --mat-button-filled-container-color: var(--hb-azul);
+  --mat-button-filled-label-text-color: #fff;
+}
+
+// ===== Campos (Material outline) =====
+.campo {
+  width: 100%;
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 12px;
+  --mat-form-field-outlined-container-shape: 12px;
+  --mat-form-field-outlined-outline-color: var(--hb-borda);
+  --mat-form-field-outlined-hover-outline-color: var(--hb-suave);
+  --mat-form-field-outlined-focus-outline-color: var(--hb-azul);
+  --mat-form-field-outlined-input-text-placeholder-color: #8b95aa;
+  --mat-form-field-container-text-size: 14px;
+  .mat-mdc-form-field-icon-prefix, .mat-mdc-form-field-icon-suffix { color: var(--hb-suave); }
+}
+.rotulo-campo { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--hb-texto); }
+.obrigatorio { color: var(--hb-erro); }
+
+// Campo simples (sem Material), usado nos filtros
+.entrada {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--hb-borda);
+  border-radius: 12px;
+  background: #fff;
+  font: 500 14px var(--hb-fonte);
+  color: var(--hb-texto);
+  &:focus { outline: none; border-color: var(--hb-azul); box-shadow: 0 0 0 3px var(--hb-azul-claro); }
+}
+
+.titulo-secao { margin: 0 0 16px; color: var(--hb-marinho); font-size: 22px; font-weight: 800; }
+
+// ===== Peças reutilizáveis =====
+.selo {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--hb-verde-claro); color: var(--hb-verde-texto);
+  font-size: 11px; font-weight: 700;
+  .material-symbols-outlined { font-size: 14px; }
+}
+.selo-azul { background: var(--hb-azul-claro); color: var(--hb-azul); }
+
+.avatar {
+  display: inline-grid; place-items: center; flex: none;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--hb-azul), #1a3f9c);
+  color: #fff; font-weight: 800; font-size: 16px; letter-spacing: 0.02em;
+  &.grande { width: 120px; height: 120px; font-size: 40px; border-radius: 28px; }
+  &.medio { width: 64px; height: 64px; font-size: 22px; }
+  &.limao { background: var(--hb-limao); color: var(--hb-marinho); }
+}
+
+.verificado-icone { color: var(--hb-azul); font-size: 18px; vertical-align: middle; font-variation-settings: 'FILL' 1; }
+
+.estado {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 48px 16px; text-align: center; color: var(--hb-suave);
+  grid-column: 1 / -1;
+  .material-symbols-outlined { font-size: 44px; color: #9aa6bd; }
+  p { margin: 0; }
+}
+.aviso { color: var(--hb-suave); font-size: 14px; }
+
+.cartao-branco { background: #fff; border-radius: var(--hb-raio); box-shadow: var(--hb-sombra); border: 1px solid var(--hb-linha); }
+
+// Traço decorativo verde/azul das telas escuras
+.onda-marca {
+  position: absolute; pointer-events: none; inset: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  &::before { content: ''; position: absolute; width: 90%; height: 160%; right: -35%; top: -45%; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--hb-limao); border-right-color: rgba(185, 243, 107, 0.15); transform: rotate(24deg); opacity: 0.6; }
+  &::after { content: ''; position: absolute; width: 80%; height: 150%; right: -25%; top: -30%; background: radial-gradient(closest-side, rgba(40, 100, 240, 0.55), rgba(40, 100, 240, 0.18) 60%, transparent); }
+}
+
+// Animações discretas
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.cdk-overlay-pane .mat-mdc-snack-bar-container { --mat-snack-bar-container-color: var(--hb-marinho); --mat-snack-bar-supporting-text-color: #fff; --mat-snack-bar-button-color: var(--hb-limao); }
+
+// ===== Telas de entrada (login e cadastro): painel de marca + painel do formulário =====
+.auth {
+  min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 5fr) 6fr; background: #fff;
+  .auth-marca {
+    position: relative; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 48px;
+    background: radial-gradient(700px 500px at 100% 100%, rgba(40, 100, 240, 0.55), transparent 65%), linear-gradient(160deg, #0d1a33, var(--hb-marinho));
+    &::after { content: ''; position: absolute; right: -30%; bottom: -25%; width: 90%; height: 70%; border-radius: 50%; border-top: 4px solid var(--hb-limao); transform: rotate(-24deg); opacity: 0.85; }
+    h2 { margin: 18px 0 0; font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; line-height: 1.25; }
+    a { display: inline-flex; text-decoration: none; }
+  }
+  .auth-form { display: flex; flex-direction: column; justify-content: center; padding: 40px clamp(24px, 6vw, 72px); background: #fff; overflow-y: auto; }
+  .auth-conteudo { width: 100%; max-width: 560px; margin: 0 auto; }
+  .auth-abas { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--hb-borda); margin-bottom: 28px;
+    a { text-align: center; padding: 14px 0; color: var(--hb-suave); font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+    a.ativo { color: var(--hb-azul); border-color: var(--hb-azul); } }
+  .auth-voltar { display: none; }
+}
+@media (max-width: 860px) {
+  .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr;
+    .auth-marca { padding: 28px 24px 36px; &::after { opacity: 0.5; } h2 { font-size: 20px; } }
+    .auth-form { padding: 24px 20px 40px; border-radius: 24px 24px 0 0; margin-top: -20px; position: relative; } }
+}

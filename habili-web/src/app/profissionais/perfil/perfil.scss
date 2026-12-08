@@ -1,0 +1,21 @@
+:host { display: block; }
+.pagina { padding-top: 24px; padding-bottom: 64px; }
+.voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--hb-azul); font-weight: 700; font-size: 14px; text-decoration: none; margin-bottom: 16px; .material-symbols-outlined { font-size: 20px; } }
+.esq { height: 260px; border-radius: 20px; background: #e9eef7; }
+.cartao { background: #fff; border: 1px solid var(--hb-linha); border-radius: 20px; box-shadow: var(--hb-sombra); }
+.topo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: stretch; }
+.identidade { display: flex; gap: 24px; padding: 26px; }
+.dados { min-width: 0; h1 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .cats { margin: 6px 0 10px; color: var(--hb-suave); font-weight: 600; }
+  .local { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; font-size: 13px; color: var(--hb-suave); span { display: inline-flex; align-items: center; gap: 4px; } .material-symbols-outlined { font-size: 17px; } } }
+.selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.aviso-selo { background: var(--hb-aviso-claro); color: var(--hb-aviso); }
+.preco-card { padding: 24px; display: flex; flex-direction: column; gap: 12px; justify-content: center; small { color: var(--hb-suave); font-weight: 600; } .preco { margin: -6px 0 4px; font-size: 34px; font-weight: 800; span { font-size: 14px; color: var(--hb-suave); font-weight: 600; margin-left: 4px; } } .salvo { background: var(--hb-azul-claro); } }
+.numeros { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; padding: 0; li { text-align: center; padding: 18px 10px; background: #fff; border: 1px solid var(--hb-linha); border-radius: 16px; strong { display: block; font-size: 24px; font-weight: 800; color: var(--hb-azul); } span { font-size: 12.5px; color: var(--hb-suave); font-weight: 600; } } }
+.abas { display: flex; gap: 8px; border-bottom: 1px solid var(--hb-borda); margin-bottom: 20px; button { padding: 12px 18px; border: 0; background: none; font: 700 14px var(--hb-fonte); color: var(--hb-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; &.ativo { color: var(--hb-azul); border-color: var(--hb-azul); } } }
+.bloco { padding: 24px; h2 { margin: 0 0 10px; font-size: 18px; font-weight: 800; } .bio { margin: 0 0 14px; line-height: 1.65; white-space: pre-line; color: #33405a; } }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+@media (max-width: 900px) {
+  .topo { grid-template-columns: 1fr; }
+  .identidade { flex-direction: column; align-items: flex-start; padding: 20px; gap: 16px; }
+  .avatar.grande { width: 88px; height: 88px; font-size: 30px; border-radius: 22px; }
+}
