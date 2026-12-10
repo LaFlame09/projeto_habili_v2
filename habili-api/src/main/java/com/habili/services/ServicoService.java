@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.habili.entidades.PrestadorPerfil;
@@ -24,8 +25,10 @@ public class ServicoService {
     private final ServicoRepositorio servicos;
     private final PrestadorPerfilRepositorio prestadores;
     private final CriadorSubcategoria criadorSubcategoria;
-    public ServicoService(ServicoRepositorio servicos, PrestadorPerfilRepositorio prestadores, CriadorSubcategoria criadorSubcategoria) {
-        this.servicos=servicos; this.prestadores=prestadores; this.criadorSubcategoria=criadorSubcategoria;
+    private final ArmazenamentoService armazenamento;
+    public ServicoService(ServicoRepositorio servicos, PrestadorPerfilRepositorio prestadores, CriadorSubcategoria criadorSubcategoria,
+            ArmazenamentoService armazenamento) {
+        this.servicos=servicos; this.prestadores=prestadores; this.criadorSubcategoria=criadorSubcategoria; this.armazenamento=armazenamento;
     }
     @Transactional(readOnly=true)
     public List<ServicoResposta> listar(Long categoriaId, Long subcategoriaId) {
@@ -61,6 +64,27 @@ public class ServicoService {
     @Transactional
     public void excluir(Long id, Usuario logado) {
         Servico s=buscarDoDonoOuAdmin(id,logado); s.setStatus(StatusServico.INATIVO); servicos.save(s);
+    }
+    // imagem principal do serviço: só o dono (ou ADMIN); a antiga é apagada depois de salvar a nova
+    @Transactional
+    public ServicoResposta trocarImagem(Long id, MultipartFile arquivo, Usuario logado) {
+        Servico s=buscarDoDonoOuAdmin(id,logado);
+        if(s.getStatus()==StatusServico.INATIVO) throw new RegraNegocioException("serviço inativo não pode ser editado");
+        String novo=armazenamento.salvarImagem(arquivo);
+        String antigo=s.getImagem();
+        s.setImagem(novo);
+        ServicoResposta resposta=ServicoResposta.de(servicos.save(s));
+        armazenamento.excluir(antigo);
+        return resposta;
+    }
+    @Transactional
+    public ServicoResposta removerImagem(Long id, Usuario logado) {
+        Servico s=buscarDoDonoOuAdmin(id,logado);
+        String antigo=s.getImagem();
+        s.setImagem(null);
+        ServicoResposta resposta=ServicoResposta.de(servicos.save(s));
+        armazenamento.excluir(antigo);
+        return resposta;
     }
     private PrestadorPerfil prestadorDo(Usuario logado) {
         return prestadores.findByUsuarioIdAndAtivoTrue(logado.getId()).orElseThrow(()->new ResponseStatusException(HttpStatus.FORBIDDEN,

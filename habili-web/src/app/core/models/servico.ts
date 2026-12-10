@@ -18,7 +18,7 @@ export const NOME_COBRANCA: Record<TipoCobranca, string> = {
 };
 
 // JSON público de GET /servicos (ServicoResposta no back).
-// O back ainda não tem foto de serviço: o cartão mostra uma imagem padrão.
+// imagemUrl: imagem principal enviada pelo prestador; sem ela, o cartão usa a imagem padrão da categoria.
 export interface Servico {
   id: number;
   titulo: string;
@@ -38,4 +38,5 @@ export interface Servico {
     verificado: boolean;
   };
   criadoEm: string;
+  imagemUrl?: string | null;
 }

@@ -37,6 +37,7 @@
   display: none; position: sticky; top: 0; height: 100vh; flex-direction: column; gap: 28px;
   padding: 26px 16px; background: linear-gradient(180deg, var(--hb-marinho), #0b1428); color: #fff;
   .link-logo { padding: 0 10px; }
+  .topo-lateral { display: flex; align-items: center; justify-content: space-between; }
   nav { display: flex; flex-direction: column; gap: 4px; }
   a, button {
     display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 0; background: transparent;
@@ -88,3 +89,27 @@
 @media (prefers-reduced-motion: reduce) { .bolinha { animation: none; } }
 .inferior a { position: relative; }
 .inferior .ponto { position: absolute; top: 7px; left: calc(50% + 6px); width: 10px; height: 10px; border-radius: 50%; background: #E5484D; border: 2px solid #fff; }
+
+// ===== Gaveta do menu (celular) =====
+.aba-menu { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 8px; border: 0; background: none; color: #7b869c; font: 600 11px var(--hb-fonte); cursor: pointer; .material-symbols-outlined { font-size: 24px; } &.ativo { color: var(--hb-azul); } }
+.gaveta-fundo { position: fixed; inset: 0; z-index: 90; background: rgba(15, 30, 60, 0.55); }
+.gaveta {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(320px, 86vw); display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  padding: 18px 14px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, var(--hb-marinho), #0b1428); color: #fff; animation: gaveta .22s ease-out;
+  .gaveta-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; .quem { display: flex; align-items: center; gap: 10px; min-width: 0; strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } } }
+  .fechar { width: 40px; flex: none; padding: 8px; justify-content: center; }
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  a, button {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 0; background: transparent;
+    color: rgba(255, 255, 255, 0.82); font: 600 14px var(--hb-fonte); text-decoration: none; cursor: pointer; text-align: left; position: relative;
+    .material-symbols-outlined { font-size: 21px; }
+    &:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    &.ativo { background: var(--hb-azul); color: #fff; }
+    &:focus-visible { outline: 2px solid var(--hb-limao); }
+  }
+  .fim { margin-top: auto; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px; }
+}
+@keyframes gaveta { from { transform: translateX(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gaveta { animation: none; } }
+@media (min-width: 901px) { .gaveta-fundo { display: none; } }
+@media (max-width: 900px) { .inferior { grid-template-columns: repeat(4, 1fr); } }

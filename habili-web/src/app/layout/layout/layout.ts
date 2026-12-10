@@ -1,4 +1,4 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { NavigationEnd, Router } from '@angular/router';
@@ -24,6 +24,12 @@ export class Layout {
   protected readonly prestador = inject(Prestador);
   protected readonly notificacoes = inject(Notificacoes);
   protected readonly ano = new Date().getFullYear();
+  protected readonly menuAberto = signal(false);
+
+  // Clique em um link ou no botão Sair dentro da gaveta a fecha.
+  protected aoClicarNaGaveta(e: Event): void {
+    if ((e.target as HTMLElement).closest('a, button.sair')) this.menuAberto.set(false);
+  }
 
   protected readonly url = toSignal(
     this.router.events.pipe(
@@ -44,6 +50,8 @@ export class Layout {
   }
 
   constructor() {
+    // Trocou de página: a gaveta do celular fecha.
+    effect(() => { this.url(); untracked(() => this.menuAberto.set(false)); });
     // Ao entrar (ou trocar de conta), descobre se é prestador para montar o menu.
     effect(() => {
       if (this.auth.usuario()) {
@@ -59,13 +67,10 @@ export class Layout {
       untracked(() => this.notificacoes.limpar());
       return;
     }
+    untracked(() => this.notificacoes.iniciarHistorico(usuario.id));
     const buscar = () =>
       this.notificacoes.carregar().subscribe({
-        next: (r) => {
-          if (!this.prestador.ehPrestador() || !this.notificacoes.precisaAvisar(r)) return;
-          const texto = r.pedidosNovos === 1 ? 'Você tem 1 nova solicitação de serviço!' : `Você tem ${r.pedidosNovos} novas solicitações de serviço!`;
-          this.snackBar.open(texto, 'Ver', { duration: 8000 }).onAction().subscribe(() => this.router.navigate(['/pedidos/recebidos']));
-        },
+        next: (r) => this.notificacoes.anunciar(r, this.prestador.ehPrestador()),
         error: () => undefined,
       });
     untracked(buscar);

@@ -533,3 +533,12 @@ Reciprocidade: o prestador também avalia o cliente (mesmas regras de liberaçã
 | GET | `/notificacoes/resumo` | Agora também traz `mensagensNaoLidas` (bolinha do chat) |
 
 O chat funciona entre quaisquer duas pessoas (cliente/cliente, cliente/prestador, prestador/prestador). Só os dois participantes acessam a conversa (os demais recebem 404). As mensagens são atualizadas por consulta periódica (sem WebSocket).
+
+## Imagem principal do serviço
+
+| Método | Rota | Quem | O que faz |
+|---|---|---|---|
+| PUT | `/servicos/{id}/imagem` (multipart, campo `arquivo`; JPG/PNG/WEBP até 5 MB) | dono do serviço ou ADMIN | Troca a imagem; a antiga é apagada |
+| DELETE | `/servicos/{id}/imagem` | dono ou ADMIN | Remove; volta a imagem padrão da categoria |
+
+`ServicoResposta` ganhou `imagemUrl` (caminho `/arquivos/...` ou nulo). Coluna nova `servico.imagem VARCHAR(60) NULL` (o Hibernate cria sozinho; SQL equivalente: `ALTER TABLE servico ADD COLUMN imagem VARCHAR(60) NULL;`).

@@ -34,6 +34,15 @@ export class ServicoApi {
 
   atualizar(id: number, dados: ServicoRequisicao): Observable<Servico> { return this.http.put<Servico>(`${this.url}/${id}`, dados); }
 
+  // PUT /servicos/{id}/imagem (multipart "arquivo", JPG/PNG/WEBP até 5 MB) e DELETE para voltar à imagem padrão.
+  trocarImagem(id: number, arquivo: File): Observable<Servico> {
+    const corpo = new FormData();
+    corpo.append('arquivo', arquivo);
+    return this.http.put<Servico>(`${this.url}/${id}/imagem`, corpo);
+  }
+
+  removerImagem(id: number): Observable<Servico> { return this.http.delete<Servico>(`${this.url}/${id}/imagem`); }
+
   excluir(id: number): Observable<void> { return this.http.delete<void>(`${this.url}/${id}`); }
 
   // GET /servicos/{id}: só serviço ATIVO (senão 404).

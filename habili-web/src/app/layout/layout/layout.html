@@ -14,6 +14,7 @@
       <div class="acoes">
         <a class="icone-busca" routerLink="/servicos" aria-label="Buscar serviços"><span class="material-symbols-outlined">search</span></a>
         @if (auth.usuario(); as usuario) {
+          <app-sino posicao="cabecalho" />
           <a class="btn btn-contorno-claro btn-pequeno painel-link" routerLink="/dashboard">Meu painel</a>
           <a class="avatar-link" routerLink="/dashboard" [attr.aria-label]="'Conta de ' + usuario.nome">
             <app-avatar [nome]="usuario.nome" [fotoUrl]="usuario.fotoUrl" />
@@ -26,43 +27,51 @@
     </div>
   </header>
 
+  <!-- Itens do menu da conta: usados no menu lateral (desktop) e na gaveta (celular) -->
+  <ng-template #itensMenu let-usuario="u">
+        <nav>
+      <a routerLink="/dashboard" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="material-symbols-outlined">{{ prestador.ehPrestador() ? 'space_dashboard' : 'home' }}</span>
+        {{ prestador.ehPrestador() ? 'Meu painel' : 'Início' }}
+      </a>
+      @if (prestador.ehPrestador()) {
+        <a routerLink="/meus-servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">handyman</span> Meus serviços</a>
+        <a routerLink="/minha-disponibilidade" routerLinkActive="ativo"><span class="material-symbols-outlined">calendar_month</span> Agenda</a>
+        <a routerLink="/pedidos/recebidos" routerLinkActive="ativo" class="com-bolinha"><span class="material-symbols-outlined">inbox</span> Pedidos recebidos
+          @if (notificacoes.pedidosNovos() > 0) {
+            <span class="bolinha" role="status" [attr.aria-label]="notificacoes.pedidosNovos() + ' novos pedidos não vistos'">{{ notificacoes.pedidosNovos() > 9 ? '9+' : notificacoes.pedidosNovos() }}</span>
+          }
+        </a>
+        <a routerLink="/meu-portfolio" routerLinkActive="ativo"><span class="material-symbols-outlined">photo_library</span> Portfólio</a>
+      }
+      <a routerLink="/pedidos" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="material-symbols-outlined">receipt_long</span> Minhas contratações
+      </a>
+      <a routerLink="/favoritos" routerLinkActive="ativo"><span class="material-symbols-outlined">favorite</span> Favoritos</a>
+      @if (!prestador.ehPrestador()) {
+        <a routerLink="/tornar-prestador" routerLinkActive="ativo"><span class="material-symbols-outlined">work</span> Seja um profissional</a>
+      }
+      @if (usuario.perfil === 'ADMIN') {
+        <a routerLink="/gestao-categorias" routerLinkActive="ativo"><span class="material-symbols-outlined">category</span> Categorias</a>
+        <a routerLink="/gestao-disputas" routerLinkActive="ativo"><span class="material-symbols-outlined">gavel</span> Disputas</a>
+      }
+      <a routerLink="/minha-conta" routerLinkActive="ativo"><span class="material-symbols-outlined">settings</span> Configurações</a>
+    </nav>
+    <div class="fim">
+      <a routerLink="/servicos"><span class="material-symbols-outlined">travel_explore</span> Explorar serviços</a>
+      <button type="button" class="sair" (click)="sair()"><span class="material-symbols-outlined">logout</span> Sair</button>
+    </div>
+  </ng-template>
+
   <div class="corpo">
     <!-- ===== Menu lateral (área logada, desktop) ===== -->
     @if (area() && auth.usuario(); as usuario) {
       <aside class="lateral" aria-label="Menu da conta">
-        <a routerLink="/" class="link-logo" aria-label="HABILI, página inicial"><app-logo /></a>
-        <nav>
-          <a routerLink="/dashboard" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
-            <span class="material-symbols-outlined">{{ prestador.ehPrestador() ? 'space_dashboard' : 'home' }}</span>
-            {{ prestador.ehPrestador() ? 'Meu painel' : 'Início' }}
-          </a>
-          @if (prestador.ehPrestador()) {
-            <a routerLink="/meus-servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">handyman</span> Meus serviços</a>
-            <a routerLink="/minha-disponibilidade" routerLinkActive="ativo"><span class="material-symbols-outlined">calendar_month</span> Agenda</a>
-            <a routerLink="/pedidos/recebidos" routerLinkActive="ativo" class="com-bolinha"><span class="material-symbols-outlined">inbox</span> Pedidos recebidos
-              @if (notificacoes.pedidosNovos() > 0) {
-                <span class="bolinha" role="status" [attr.aria-label]="notificacoes.pedidosNovos() + ' novos pedidos não vistos'">{{ notificacoes.pedidosNovos() > 9 ? '9+' : notificacoes.pedidosNovos() }}</span>
-              }
-            </a>
-            <a routerLink="/meu-portfolio" routerLinkActive="ativo"><span class="material-symbols-outlined">photo_library</span> Portfólio</a>
-          }
-          <a routerLink="/pedidos" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
-            <span class="material-symbols-outlined">receipt_long</span> Minhas contratações
-          </a>
-          <a routerLink="/favoritos" routerLinkActive="ativo"><span class="material-symbols-outlined">favorite</span> Favoritos</a>
-          @if (!prestador.ehPrestador()) {
-            <a routerLink="/tornar-prestador" routerLinkActive="ativo"><span class="material-symbols-outlined">work</span> Seja um profissional</a>
-          }
-          @if (usuario.perfil === 'ADMIN') {
-            <a routerLink="/gestao-categorias" routerLinkActive="ativo"><span class="material-symbols-outlined">category</span> Categorias</a>
-            <a routerLink="/gestao-disputas" routerLinkActive="ativo"><span class="material-symbols-outlined">gavel</span> Disputas</a>
-          }
-          <a routerLink="/minha-conta" routerLinkActive="ativo"><span class="material-symbols-outlined">settings</span> Configurações</a>
-        </nav>
-        <div class="fim">
-          <a routerLink="/servicos"><span class="material-symbols-outlined">travel_explore</span> Explorar serviços</a>
-          <button type="button" (click)="sair()"><span class="material-symbols-outlined">logout</span> Sair</button>
+        <div class="topo-lateral">
+          <a routerLink="/" class="link-logo" aria-label="HABILI, página inicial"><app-logo /></a>
+          <app-sino posicao="lateral" />
         </div>
+        <ng-container *ngTemplateOutlet="itensMenu; context: { u: usuario }" />
       </aside>
     }
 
@@ -88,13 +97,34 @@
   <!-- ===== Chat: ícone sempre na tela ===== -->
   @if (!solo()) { <app-chat-dock /> }
 
+  <!-- ===== Avisos laterais ===== -->
+  @if (auth.usuario()) { <app-avisos /> }
+
+
+  <!-- ===== Gaveta do menu da conta (celular) ===== -->
+  @if (menuAberto() && auth.usuario(); as usuario) {
+    <div class="gaveta-fundo" (click)="menuAberto.set(false)">
+      <aside class="gaveta lateral-mobile" role="dialog" aria-modal="true" aria-label="Menu da conta" (click)="aoClicarNaGaveta($event)">
+        <div class="gaveta-topo">
+          <span class="quem"><app-avatar tamanho="medio" [nome]="usuario.nome" [fotoUrl]="usuario.fotoUrl" /><strong>{{ usuario.nome }}</strong></span>
+          <button type="button" class="fechar" aria-label="Fechar menu" (click)="menuAberto.set(false)"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <ng-container *ngTemplateOutlet="itensMenu; context: { u: usuario }" />
+      </aside>
+    </div>
+  }
+
   <!-- ===== Barra inferior (celular) ===== -->
   <nav class="inferior" aria-label="Navegação do aplicativo">
     <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }"><span class="material-symbols-outlined">home</span>Início</a>
     <a routerLink="/servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">grid_view</span>Serviços</a>
     <a routerLink="/favoritos" routerLinkActive="ativo"><span class="material-symbols-outlined">favorite</span>Favoritos</a>
-    <a [routerLink]="auth.usuario() ? '/dashboard' : '/login'" routerLinkActive="ativo"><span class="material-symbols-outlined">person</span>Perfil
-      @if (notificacoes.pedidosNovos() > 0) { <span class="ponto" aria-hidden="true"></span> }
-    </a>
+    @if (auth.usuario()) {
+      <button type="button" class="aba-menu" [class.ativo]="menuAberto()" (click)="menuAberto.set(true)" aria-haspopup="dialog" [attr.aria-expanded]="menuAberto()"><span class="material-symbols-outlined">menu</span>Menu
+        @if (notificacoes.pedidosNovos() > 0) { <span class="ponto" aria-hidden="true"></span> }
+      </button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="ativo"><span class="material-symbols-outlined">person</span>Entrar</a>
+    }
   </nav>
 </div>

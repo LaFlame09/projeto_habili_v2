@@ -20,7 +20,7 @@ h2 { margin: 28px 0 10px; font-size: 18px; font-weight: 800; }
 }
 .carregando { display: grid; gap: 16px; .esq { height: 120px; border-radius: 16px; background: #e9eef7; } .grande { height: 260px; } }
 @media (max-width: 900px) {
-  .colunas { grid-template-columns: 1fr; gap: 20px; }
+  .colunas { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .lateral { position: static; order: -1; }
   .imagem-servico { aspect-ratio: 16 / 10; }
 }

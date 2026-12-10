@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, input, OnDestroy, OnInit, output, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -33,7 +33,7 @@ const MENSAGENS: Record<string, string> = {
   styleUrl: './solicitar.scss',
   templateUrl: './solicitar.html',
 })
-export class Solicitar implements OnInit {
+export class Solicitar implements OnInit, OnDestroy {
   private readonly contratacaoApi = inject(ContratacaoApi);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
@@ -41,6 +41,7 @@ export class Solicitar implements OnInit {
   readonly servico = input.required<Servico>();
   readonly disponibilidades = input<Disponibilidade[] | null>(null);
   readonly fechar = output<void>();
+  private readonly modal = viewChild<ElementRef<HTMLElement>>('modal');
 
   protected readonly enviando = signal(false);
   protected readonly erroGeral = signal<string | null>(null);
@@ -93,7 +94,19 @@ export class Solicitar implements OnInit {
 
   protected readonly tamanhoObservacao = computed(() => (this.valores().observacao ?? '').length);
 
+  // Modal: Esc fecha (se não estiver enviando), clique no fundo fecha, e a página atrás não rola.
+  @HostListener('document:keydown.escape')
+  protected aoEsc(): void { if (!this.enviando()) this.fechar.emit(); }
+
+  protected fundoClicado(e: MouseEvent): void {
+    if (e.target === e.currentTarget && !this.enviando()) this.fechar.emit();
+  }
+
+  ngOnDestroy(): void { document.body.style.overflow = ''; }
+
   ngOnInit(): void {
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => this.modal()?.nativeElement.focus());
     // Os campos de hora só são obrigatórios para serviço cobrado por hora.
     if (this.porHora()) {
       this.form.controls.horaInicio.addValidators(Validators.required);

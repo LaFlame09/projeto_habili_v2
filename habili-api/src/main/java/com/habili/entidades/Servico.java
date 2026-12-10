@@ -88,6 +88,10 @@ public class Servico {
     @Column(nullable = false, length = 20)
     private StatusServico status = StatusServico.ATIVO;
 
+    // nome do arquivo da imagem principal (ArmazenamentoService); nulo = imagem padrão da categoria
+    @Column(length = 60)
+    private String imagem;
+
     @CreationTimestamp
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;

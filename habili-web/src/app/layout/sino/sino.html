@@ -1,0 +1,31 @@
+<button type="button" class="sino" (click)="alternar()" [attr.aria-expanded]="aberto()" aria-haspopup="true"
+  [attr.aria-label]="notificacoes.naoLidos() ? 'Notificações: ' + notificacoes.naoLidos() + ' não lidas' : 'Notificações'">
+  <span class="material-symbols-outlined">notifications</span>
+  @if (notificacoes.naoLidos() > 0) { <span class="contador" aria-hidden="true">{{ notificacoes.naoLidos() > 9 ? '9+' : notificacoes.naoLidos() }}</span> }
+</button>
+
+@if (aberto()) {
+  <div class="painel" [class.lateral]="posicao() === 'lateral'" role="dialog" aria-label="Notificações">
+    <header>
+      <strong>Notificações</strong>
+      @if (notificacoes.avisos().length) {
+        <span class="acoes">
+          <button type="button" (click)="notificacoes.marcarTodasLidas()" [disabled]="!notificacoes.naoLidos()">Marcar como lidas</button>
+          <button type="button" (click)="notificacoes.limparHistorico()">Limpar</button>
+        </span>
+      }
+    </header>
+    <ul>
+      @for (a of notificacoes.avisos(); track a.id) {
+        <li>
+          <button type="button" class="item" [class.nova]="!a.lida" (click)="abrir(a)">
+            <span class="material-symbols-outlined tipo">{{ a.tipo === 'mensagem' ? 'chat' : 'inbox' }}</span>
+            <span class="texto"><strong>{{ a.titulo }}</strong><span>{{ a.texto }}</span><small>{{ a.criadoEm | date: 'dd/MM HH:mm' }}</small></span>
+          </button>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhuma notificação por enquanto.</li>
+      }
+    </ul>
+  </div>
+}

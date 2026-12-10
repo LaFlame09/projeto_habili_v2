@@ -78,4 +78,19 @@ describe('Solicitar', () => {
     await fixture.whenStable();
     expect(tela().querySelector('.erro-geral')?.textContent).toContain('O prestador não atende em DOMINGO');
   });
+
+  it('abre como modal acessível e fecha com Esc, com o X e clicando no fundo', async () => {
+    await criar('POR_HORA');
+    const modal = tela().querySelector('[role="dialog"]')!;
+    expect(modal.getAttribute('aria-modal')).toBe('true');
+    expect(document.body.style.overflow).toBe('hidden');
+    let fechou = 0;
+    fixture.componentInstance.fechar.subscribe(() => fechou++);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    tela().querySelector<HTMLButtonElement>('.x')!.click();
+    tela().querySelector<HTMLElement>('.fundo')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(fechou).toBe(3);
+    fixture.destroy();
+    expect(document.body.style.overflow).toBe('');
+  });
 });

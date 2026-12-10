@@ -19,7 +19,7 @@
     <div class="colunas">
       <div class="principal">
         <div class="imagem-servico">
-          <img [src]="imagemServico(servico.categoria.nome)" [alt]="servico.categoria.nome" (error)="imagemErro($event)" />
+          <img [src]="imagemServico(servico)" [alt]="servico.categoria.nome" (error)="imagemErro($event)" />
         </div>
         <p class="trilha">{{ servico.categoria.nome }} › {{ servico.subcategoria.nome }}</p>
         <h1>{{ servico.titulo }}</h1>
@@ -72,10 +72,8 @@
 
           @if (ehMeuServico()) {
             <p class="aviso">Este serviço é seu.</p>
-          } @else if (!solicitando()) {
-            <button class="btn btn-limao btn-bloco solicitar" type="button" (click)="solicitar()">Contratar agora</button>
           } @else {
-            <p class="aviso">Preencha o pedido ao lado.</p>
+            <button class="btn btn-limao btn-bloco solicitar" type="button" (click)="solicitar()">Contratar agora</button>
           }
           @if (!ehMeuServico()) {
             <button class="btn btn-contorno btn-bloco" type="button" (click)="mensagem()"><span class="material-symbols-outlined">chat</span> Enviar mensagem sobre o serviço</button>

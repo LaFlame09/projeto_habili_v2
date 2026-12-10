@@ -58,4 +58,31 @@ describe('Layout logado', () => {
     expect(conta.textContent).toContain('Pedidos recebidos');
     expect(conta.textContent).toContain('Sair');
   });
+
+  it('no celular, o botão Menu abre a gaveta com os itens da conta e o Sair', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LayoutModule],
+      providers: [
+        provideRouter([{ path: 'dashboard', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Auth, useValue: { usuario: () => ({ id: 5, nome: 'Ana Souza', perfil: 'USUARIO' }), estaLogado: () => true, logout: () => undefined } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Layout);
+    await TestBed.inject(Router).navigateByUrl('/dashboard');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const tela = fixture.nativeElement as HTMLElement;
+    expect(tela.querySelector('.gaveta')).toBeNull();
+    tela.querySelector<HTMLButtonElement>('.aba-menu')!.click();
+    fixture.detectChanges();
+    const gaveta = tela.querySelector('.gaveta')!;
+    expect(gaveta.textContent).toContain('Minhas contratações');
+    expect(gaveta.textContent).toContain('Configurações');
+    expect(gaveta.textContent).toContain('Sair');
+    gaveta.querySelector<HTMLAnchorElement>('a')!.click();
+    fixture.detectChanges();
+    expect(tela.querySelector('.gaveta')).toBeNull();
+  });
 });

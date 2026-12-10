@@ -9,8 +9,21 @@
       <mat-form-field appearance="outline"><mat-label>Subcategoria</mat-label><mat-select name="subcategoria" [(ngModel)]="subcategoriaId" required><mat-option [value]="null">Selecione</mat-option>@for(s of subcategorias;track s.id){<mat-option [value]="s.id">{{s.nome}}</mat-option>}</mat-select></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Preço (R$)</mat-label><input matInput name="preco" type="number" min="0.01" step="0.01" [(ngModel)]="preco" required></mat-form-field>
       <mat-form-field appearance="outline"><mat-label>Tipo de cobrança</mat-label><mat-select name="tipo" [(ngModel)]="tipoCobranca">@for(t of tipos;track t.valor){<mat-option [value]="t.valor">{{t.texto}}</mat-option>}</mat-select></mat-form-field>
+      <div class="imagem-campo">
+        <span class="rotulo">Imagem principal do serviço</span>
+        <div class="imagem-linha">
+          @if (previa() ?? (removerAtual ? null : imagemAtual()); as img) { <img class="miniatura" [src]="img" alt="Imagem principal do serviço" /> }
+          @else { <span class="miniatura vazia">Imagem padrão da categoria</span> }
+          <div class="imagem-botoes">
+            <label class="btn btn-contorno btn-pequeno" for="img-servico">{{ (previa() ?? (removerAtual ? null : imagemAtual())) ? 'Trocar imagem' : 'Escolher imagem' }}</label>
+            <input id="img-servico" class="so-leitor" type="file" accept="image/jpeg,image/png,image/webp" (change)="escolherImagem($event)" />
+            @if (previa() || (imagemAtual() && !removerAtual)) { <button type="button" class="btn btn-contorno btn-pequeno" (click)="removerImagem()">Remover</button> }
+            <small>JPG, PNG ou WEBP, até 5 MB. Sem imagem, aparece a padrão da categoria.</small>
+          </div>
+        </div>
+      </div>
       <div class="acoes"><button mat-flat-button color="primary" type="submit">{{editando() ? 'Salvar alterações' : 'Cadastrar serviço'}}</button><button mat-button type="button" (click)="novo()">Limpar</button></div>
     </form>
   </mat-card-content></mat-card>
-  <h2>Serviços cadastrados</h2><div class="lista">@for(s of servicos();track s.id){<mat-card><mat-card-content><div class="linha"><div><h3>{{s.titulo}}</h3><p>{{s.categoria.nome}} · {{s.subcategoria.nome}}</p><strong>{{s.preco | currency:'BRL'}} · {{s.tipoCobranca}}</strong><small>Status: {{s.status}}</small></div><div class="acoes"><button mat-icon-button aria-label="Editar" (click)="prepararEdicao(s)"><mat-icon>edit</mat-icon></button><button mat-icon-button color="warn" aria-label="Inativar" (click)="excluir(s.id)"><mat-icon>delete</mat-icon></button></div></div></mat-card-content></mat-card>} @empty {<p>Você ainda não cadastrou serviços.</p>}</div>
+  <h2>Serviços cadastrados</h2><div class="lista">@for(s of servicos();track s.id){<mat-card><mat-card-content><div class="linha"><img class="miniatura-lista" [src]="imagemDe(s)" alt="" loading="lazy" /><div class="info"><h3>{{s.titulo}}</h3><p>{{s.categoria.nome}} · {{s.subcategoria.nome}}</p><strong>{{s.preco | currency:'BRL'}} · {{s.tipoCobranca}}</strong><small>Status: {{s.status}}</small></div><div class="acoes"><button mat-icon-button aria-label="Editar" (click)="prepararEdicao(s)"><mat-icon>edit</mat-icon></button><button mat-icon-button color="warn" aria-label="Inativar" (click)="excluir(s.id)"><mat-icon>delete</mat-icon></button></div></div></mat-card-content></mat-card>} @empty {<p>Você ainda não cadastrou serviços.</p>}</div>
 </section>

@@ -1,4 +1,8 @@
-.formulario { margin-top: 32px; padding: 22px; border-radius: 18px; background: #fff; border: 1px solid var(--hb-linha); box-shadow: var(--hb-sombra); }
+.fundo { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(15, 30, 60, .55); overflow-y: auto; }
+.modal { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 18px; background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); outline: none; }
+.x { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--hb-suave); &:hover { background: var(--hb-nuvem); } }
+.servico-nome { margin: -6px 0 14px; font-weight: 600; }
+.formulario { padding: 24px 22px 22px; }
 .subtitulo { margin: 0 0 12px; font-size: 20px; font-weight: 800; color: var(--hb-marinho); }
 .linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 16px; }
 .dica, .erro-geral { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 16px; font-size: 13px; mat-icon { flex-shrink: 0; width: 18px; height: 18px; font-size: 18px; } }

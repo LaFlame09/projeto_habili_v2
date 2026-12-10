@@ -9,6 +9,7 @@ import { Auth } from '../../core/services/auth';
 import { DisponibilidadeApi } from '../../core/services/disponibilidade-api';
 import { ServicoApi } from '../../core/services/servico-api';
 import { formatarHora } from '../../core/utils/periodo';
+import { urlArquivo } from '../../core/utils/arquivo';
 import { imagemDaCategoria, IMAGEM_PADRAO } from '../../core/utils/imagens-servicos';
 
 // Figma "Desktop - 2": título, descrição, preço, categoria e prestador, e o botão "Solicitar serviço".
@@ -101,7 +102,7 @@ export class DetalheServico implements OnInit {
     this.chat.conversarCom(s.prestador.usuarioId, { id: s.id, titulo: s.titulo, preco: s.preco, tipoCobranca: s.tipoCobranca, prestador: s.prestador.nome });
   }
 
-  imagemServico(c: string): string { return imagemDaCategoria(c); }
+  imagemServico(s: Servico): string { return urlArquivo(s.imagemUrl) ?? imagemDaCategoria(s.categoria.nome); }
   imagemErro(e: Event): void { const i = e.target as HTMLImageElement; i.onerror = null; i.src = IMAGEM_PADRAO; }
 
   // "Seg 08:00–18:00"

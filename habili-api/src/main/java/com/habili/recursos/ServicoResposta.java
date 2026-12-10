@@ -23,7 +23,8 @@ public record ServicoResposta(
         Resumo subcategoria,
         PrestadorResumo prestador,
         LocalDateTime criadoEm,
-        LocalDateTime atualizadoEm) {
+        LocalDateTime atualizadoEm,
+        String imagemUrl) {
 
     public record Resumo(Long id, String nome) {
     }
@@ -49,6 +50,7 @@ public record ServicoResposta(
                 new PrestadorResumo(prestador.getId(), usuario.getId(), usuario.getNome(),
                         usuario.getCidade(), usuario.getUf(), prestador.isVerificado(), usuario.getFotoUrl()),
                 servico.getCriadoEm(),
-                servico.getAtualizadoEm());
+                servico.getAtualizadoEm(),
+                com.habili.services.ArmazenamentoService.url(servico.getImagem()));
     }
 }

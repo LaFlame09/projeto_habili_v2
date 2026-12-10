@@ -1,0 +1,28 @@
+:host { position: relative; display: inline-flex; }
+.sino {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent;
+  color: #fff; cursor: pointer;
+  &:hover { background: rgba(255, 255, 255, 0.1); }
+  &:focus-visible { outline: 2px solid var(--hb-limao); }
+}
+.contador {
+  position: absolute; top: 2px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; display: grid; place-items: center;
+  background: #E5484D; color: #fff; font: 800 10px var(--hb-fonte); border: 2px solid var(--hb-marinho); box-sizing: content-box;
+}
+.painel {
+  position: fixed; top: 64px; right: 16px; z-index: 60; width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 520px); display: flex; flex-direction: column;
+  background: #fff; color: var(--hb-texto); border-radius: 16px; box-shadow: 0 16px 48px rgba(16, 29, 53, 0.3); overflow: hidden;
+  &.lateral { top: 16px; left: 262px; right: auto; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--hb-linha); }
+  .acoes { display: flex; gap: 10px; button { border: 0; background: none; padding: 0; color: var(--hb-azul); font: 600 12px var(--hb-fonte); cursor: pointer; &:disabled { opacity: .4; cursor: default; } } }
+  ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+}
+.item {
+  display: flex; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--hb-linha); background: #fff; text-align: left; cursor: pointer; font: inherit;
+  &:hover { background: var(--hb-nuvem); }
+  &.nova { background: #F3F8FF; box-shadow: inset 3px 0 0 var(--hb-azul); }
+  .tipo { color: var(--hb-azul); flex: none; }
+  .texto { display: grid; gap: 2px; min-width: 0; font-size: 13px; small { color: var(--hb-suave); } }
+}
+.vazio { padding: 24px 16px; text-align: center; color: var(--hb-suave); font-size: 13px; }
+@media (max-width: 900px) { .painel, .painel.lateral { top: 60px; left: auto; right: 12px; } }

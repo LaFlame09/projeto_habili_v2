@@ -1,12 +1,13 @@
-:host { display: block; }
+:host { display: block; min-width: 0; max-width: 100%; }
 .cartao {
+  min-width: 0; max-width: 100%;
   display: flex; flex-direction: column; height: 100%;
   background: #fff; border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--hb-texto);
   border: 1px solid var(--hb-linha); box-shadow: var(--hb-sombra);
   transition: transform 0.15s, box-shadow 0.15s;
   &:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(16, 29, 53, 0.14); }
 }
-.foto { position: relative; aspect-ratio: 16 / 10; background: var(--hb-nuvem-2); img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+.foto { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--hb-nuvem-2); img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; object-fit: cover; display: block; } }
 .etiqueta {
   position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px;
   background: rgba(16, 29, 53, 0.82); color: #fff; font-size: 11px; font-weight: 600;

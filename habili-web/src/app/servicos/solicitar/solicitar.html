@@ -1,5 +1,9 @@
+<div class="fundo" (mousedown)="fundoClicado($event)">
+<div class="modal" #modal role="dialog" aria-modal="true" aria-labelledby="sol-titulo" tabindex="-1">
+<button type="button" class="x" aria-label="Fechar" (click)="fechar.emit()" [disabled]="enviando()"><mat-icon>close</mat-icon></button>
 <form class="formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
-  <h2 class="subtitulo">Solicitar serviço</h2>
+  <h2 class="subtitulo" id="sol-titulo">Solicitar serviço</h2>
+  <p class="dica servico-nome">{{ servico().titulo }} · {{ servico().prestador.nome }}</p>
 
   @if (diasQueAtende()) {
     <p class="dica">
@@ -108,3 +112,5 @@
     <button mat-button type="button" (click)="fechar.emit()" [disabled]="enviando()">Cancelar</button>
   </div>
 </form>
+</div>
+</div>
