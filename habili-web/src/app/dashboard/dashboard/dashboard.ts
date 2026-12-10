@@ -27,6 +27,8 @@ export class Dashboard implements OnInit {
   protected readonly comoCliente = signal<Contratacao[]>([]);
   protected readonly comoPrestador = signal<Contratacao[]>([]);
   protected readonly indicadores = signal<IndicadoresDashboard | null>(null);
+  protected readonly aba = signal<'geral' | 'progresso'>('geral');
+  protected readonly papelProgresso = signal<'prestador' | 'cliente'>('prestador');
   protected readonly carregando = signal(true);
   protected readonly erro = signal(false);
 

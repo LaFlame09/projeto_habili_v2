@@ -71,6 +71,12 @@
             @case ('ACEITA') {
               <ng-container *ngTemplateOutlet="botaoCancelar; context: { $implicit: pedido }" />
             }
+            @case ('CONCLUIDA') {
+              <app-avaliar-pedido [pedidoId]="pedido.id" />
+            }
+          }
+          @if (pedido.status === 'ACEITA' || pedido.status === 'CONCLUIDA') {
+            <app-acompanhar-pedido [pedidoId]="pedido.id" [status]="pedido.status" papel="cliente" />
           }
         </app-cartao-pedido>
       } @empty {

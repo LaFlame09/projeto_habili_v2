@@ -1,0 +1,65 @@
+:host { display: contents; }
+
+.botao {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--hb-azul); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(16, 29, 53, 0.28);
+  transition: transform .15s;
+  &:hover { transform: scale(1.05); }
+  &:focus-visible { outline: 3px solid var(--hb-limao); outline-offset: 2px; }
+  .material-symbols-outlined { font-size: 28px; }
+  &.aberto { background: var(--hb-marinho); }
+}
+.ponto {
+  position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; box-sizing: border-box;
+  background: #E5484D; color: #fff; font: 800 11px var(--hb-fonte); display: grid; place-items: center; border: 2px solid #fff;
+  animation: pulsar-chat 2s ease-in-out infinite;
+}
+@keyframes pulsar-chat { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); } 50% { box-shadow: 0 0 0 7px rgba(229, 72, 77, 0); } }
+@media (prefers-reduced-motion: reduce) { .ponto { animation: none; } }
+
+.painel {
+  position: fixed; right: 20px; bottom: 88px; z-index: 60; width: 380px; max-width: calc(100vw - 24px); height: min(560px, calc(100vh - 120px));
+  background: #fff; border-radius: 18px; box-shadow: 0 18px 50px rgba(16, 29, 53, 0.3); display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--hb-linha); font-family: var(--hb-fonte);
+  > header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--hb-marinho); color: #fff; min-height: 56px; box-sizing: border-box;
+    .titulo { flex: 1; font-size: 17px; }
+    .quem { display: flex; flex-direction: column; min-width: 0; strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } a { color: var(--hb-limao); font-size: 12px; text-decoration: none; &.oculto { display: none; } } } }
+}
+.icone { background: transparent; border: 0; color: inherit; cursor: pointer; display: grid; place-items: center; padding: 4px; border-radius: 8px; &:hover { background: rgba(128, 138, 160, .2); } }
+
+.lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1;
+  li > button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: none; border: 0; border-bottom: 1px solid var(--hb-linha); cursor: pointer; text-align: left; font: inherit;
+    &:hover { background: var(--hb-nuvem); }
+    &.nao-lida strong { color: var(--hb-azul); } &.nao-lida small { color: var(--hb-marinho); font-weight: 700; } }
+  .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; strong { font-size: 14px; } small { color: #6b768d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+  .contador { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #E5484D; color: #fff; font: 800 11px var(--hb-fonte); display: grid; place-items: center; box-sizing: border-box; }
+}
+.vazio { padding: 24px 18px; text-align: center; color: #6b768d; font-size: 14px; list-style: none; }
+.busca { padding: 10px 14px; input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hb-linha); font: inherit; } }
+
+.mensagens { flex: 1; overflow-y: auto; padding: 14px; background: var(--hb-nuvem); display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 82%; align-self: flex-start; background: #fff; border-radius: 14px 14px 14px 4px; padding: 8px 12px; box-shadow: 0 1px 2px rgba(16, 29, 53, .08);
+  p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+  time { display: block; font-size: 10px; color: #8a94a8; margin-top: 2px; text-align: right; }
+  &.minha { align-self: flex-end; background: var(--hb-azul); color: #fff; border-radius: 14px 14px 4px 14px; time { color: rgba(255, 255, 255, .75); } } }
+.servico-card { display: flex; gap: 8px; align-items: center; text-decoration: none; color: var(--hb-marinho); background: var(--hb-nuvem); border-left: 4px solid var(--hb-limao); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px;
+  span:last-child { display: flex; flex-direction: column; min-width: 0; } strong { font-size: 13px; } small { font-size: 11px; color: #6b768d; } }
+
+.marcador { position: absolute; left: 0; right: 0; bottom: 0; max-height: 70%; overflow-y: auto; background: #fff; border-top: 1px solid var(--hb-linha); z-index: 2; box-shadow: 0 -8px 20px rgba(16, 29, 53, .12);
+  > header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--hb-linha); }
+  .opcao { display: flex; flex-direction: column; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--hb-linha); padding: 10px 14px; cursor: pointer; font: inherit; &:hover { background: var(--hb-nuvem); } small { color: #6b768d; } } }
+
+footer { border-top: 1px solid var(--hb-linha); padding: 8px 10px; background: #fff;
+  .linha { display: flex; align-items: flex-end; gap: 6px; .icone { color: var(--hb-azul); } }
+  textarea { flex: 1; resize: none; border: 1px solid var(--hb-linha); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; max-height: 96px; }
+  .enviar { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--hb-limao); color: var(--hb-marinho); display: grid; place-items: center; cursor: pointer; &:disabled { opacity: .4; cursor: default; } }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--hb-nuvem); border: 1px solid var(--hb-linha); border-left: 4px solid var(--hb-limao); border-radius: 8px; padding: 4px 6px 4px 8px; margin-bottom: 6px; font-size: 12px; font-weight: 600; max-width: 100%;
+    .material-symbols-outlined { font-size: 16px; } span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } button { background: none; border: 0; cursor: pointer; display: grid; padding: 0; } }
+  .erro { color: #C0392B; font-size: 12px; margin: 0 0 6px; }
+}
+.painel { position: fixed; }
+
+@media (max-width: 900px) {
+  .botao { bottom: 84px; right: 14px; width: 52px; height: 52px; }
+  .painel { right: 8px; left: 8px; width: auto; max-width: none; bottom: 148px; height: min(520px, calc(100vh - 190px)); }
+}

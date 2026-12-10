@@ -25,6 +25,13 @@ describe('PedidosRecebidos', () => {
     fixture.detectChanges();
   });
 
+  const aba = async (nome: string) => {
+    Array.from(tela().querySelectorAll<HTMLButtonElement>('.abas-pedidos button'))
+      .find((b) => b.textContent!.trim().startsWith(nome))!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+
   const responder = async (pedidos: Contratacao[]) => {
     http.expectOne(`${environment.apiUrl}/contratacoes?papel=prestador`).flush(pedidos);
     await fixture.whenStable();
@@ -51,6 +58,7 @@ describe('PedidosRecebidos', () => {
     expect(req.request.body).toEqual({ motivo: 'Não atendo em Olinda.' });
     req.flush(pedidoDeTeste({ status: 'RECUSADA', motivoRecusa: 'Não atendo em Olinda.' }));
     await fixture.whenStable();
+    await aba('Cancelados');
     expect(tela().textContent).toContain('Recusada');
   });
 
@@ -95,6 +103,7 @@ describe('PedidosRecebidos', () => {
         },
       }),
     ]);
+    await aba('Em andamento');
     expect(botao('Concluir')!.disabled).toBe(true);
     expect(botao('Cancelar')).toBeTruthy();
     const texto = tela().textContent!;
@@ -126,6 +135,19 @@ describe('PedidosRecebidos', () => {
         },
       }),
     ]);
+    await aba('Concluídos');
     expect(tela().textContent).toContain('Rua do Sol, 120 - Carmo');
+  });
+
+  it('mostra em destaque os pedidos novos e marca como vistos', async () => {
+    http.expectOne(`${environment.apiUrl}/contratacoes?papel=prestador`).flush([pedidoDeTeste({ id: 1 }), pedidoDeTeste({ id: 2 })]);
+    http.expectOne(`${environment.apiUrl}/notificacoes/resumo`).flush({ pedidosNovos: 1, pedidosNovosIds: [2], pedidosPendentes: 2 });
+    http.expectOne(`${environment.apiUrl}/notificacoes/pedidos-vistos`).flush(null);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(tela().querySelector('.destaque-novos')?.textContent).toContain('Novo pedido');
+    expect(tela().querySelectorAll('.cartao-novo').length).toBe(1);
+    // o novo não se repete na lista da aba
+    expect(tela().querySelectorAll('app-cartao-pedido').length).toBe(2);
   });
 });

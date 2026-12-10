@@ -275,6 +275,32 @@ Regras: `nome` de 3 a 40 caracteres e único dentro da categoria (`409`); `POST`
 | `DELETE` | `/servicos/{id}` | Inativa serviço | Dono ou ADMIN | `204` |
 | `GET` | `/prestadores` | Vitrine pública: profissionais com ao menos um serviço ativo (categorias, menor preço, concluídos) | Público | `200` |
 | `GET` | `/prestadores/{id}` | Perfil público de um profissional (sem dados de contato) | Público | `200` / `404` |
+| `GET` | `/prestadores/{id}/avaliacoes` | Avaliações públicas (liberadas) e médias por critério | Público | `200` / `404` |
+| `GET` | `/prestadores/{id}/nivel` | Nível atual, próximo nível, requisitos, escada completa e indicadores | Público | `200` / `404` |
+| `POST` | `/contratacoes/{id}/avaliacoes` | Avalia uma contratação concluída (cliente→prestador ou prestador→cliente; notas 1–5 por critério, 30 dias) | Cliente ou prestador da contratação | `201` / `403` / `404` / `409` |
+| `GET` | `/contratacoes/{id}/avaliacoes` | Situação da avaliação para quem está logado | Cliente ou prestador | `200` / `403` / `404` |
+| `GET` | `/avaliacoes/pendentes` | Ids das contratações concluídas ainda não avaliadas | Autenticado | `200` |
+| `PUT` | `/avaliacoes/{id}/resposta` | Prestador responde (uma vez) à avaliação recebida | Prestador avaliado | `200` / `403` / `409` |
+| `GET` | `/arquivos/{nome}` | Entrega uma imagem salva (foto de perfil, portfólio, foto de avaliação) | Público | `200` / `404` |
+| `PUT` | `/usuarios/{id}/foto` | Troca a foto de perfil (multipart, campo `arquivo`; JPG, PNG ou WEBP até 5 MB) | Dono da conta ou ADMIN | `200` / `403` / `409` |
+| `DELETE` | `/usuarios/{id}/foto` | Remove a foto de perfil (volta às iniciais) | Dono da conta ou ADMIN | `200` / `403` |
+| `GET` | `/prestadores/{id}/portfolio` | Fotos de trabalhos do profissional | Público | `200` / `404` |
+| `POST` | `/usuarios/{usuarioId}/prestador/portfolio` | Adiciona foto ao portfólio (multipart `arquivo` + `legenda`; máx. 12) | Dono ou ADMIN | `201` / `403` / `409` |
+| `PUT` | `/usuarios/{usuarioId}/prestador/portfolio/{itemId}` | Edita a legenda de uma foto do portfólio | Dono ou ADMIN | `200` / `403` / `404` |
+| `GET` | `/usuarios/{usuarioId}/prestador/portfolio/fotos-avaliacoes` | Fotos que clientes anexaram às avaliações públicas do prestador | Dono ou ADMIN | `200` / `403` |
+| `POST` | `/usuarios/{usuarioId}/prestador/portfolio/avaliacoes` | Adiciona ao portfólio uma foto de avaliação (`avaliacaoId`, `url`) | Dono ou ADMIN | `201` / `403` / `404` / `409` |
+| `GET` | `/notificacoes/resumo` | Pedidos novos (pendentes não vistos), seus ids e total de pendentes | Autenticado | `200` |
+| `POST` | `/notificacoes/pedidos-vistos` | Marca os pedidos atuais como vistos (some a bolinha do menu) | Autenticado | `204` |
+| `DELETE` | `/usuarios/{usuarioId}/prestador/portfolio/{itemId}` | Remove foto do portfólio | Dono ou ADMIN | `204` / `403` / `404` |
+| `POST` | `/avaliacoes/{id}/fotos` | Anexa foto à própria avaliação (multipart `arquivo`; máx. 3) | Autor da avaliação | `201` / `403` / `409` |
+| `GET` | `/contratacoes/{id}/andamento` | Etapas registradas e as próximas permitidas (TRACK) | Cliente ou prestador | `200` / `403` / `404` |
+| `POST` | `/contratacoes/{id}/andamento` | Prestador registra etapa (`A_CAMINHO`, `INICIADO`, `PAUSADO`, `RETOMADO`, `FINALIZADO`) em contratação aceita | Prestador | `201` / `403` / `409` |
+| `GET` | `/contratacoes/{id}/disputa` | Situação da disputa e se ainda é possível abrir (RESOLVE) | Cliente ou prestador | `200` / `403` |
+| `POST` | `/contratacoes/{id}/disputa` | Abre disputa (aceita, ou concluída há até 7 dias) | Cliente ou prestador | `201` / `403` / `409` |
+| `POST` | `/contratacoes/{id}/disputa/mensagens` | Mensagem dentro da disputa aberta | Cliente ou prestador | `201` / `403` / `409` |
+| `GET` | `/disputas` | Disputas abertas | ADMIN | `200` / `403` |
+| `GET` | `/disputas/{id}` | Disputa com mensagens | ADMIN | `200` / `404` |
+| `PUT` | `/disputas/{id}/resolucao` | Encerra a disputa com a decisão | ADMIN | `200` / `409` |
 
 **Corpo de `POST` e `PUT`:**
 
@@ -486,3 +512,24 @@ Os valores são calculados por contagens no banco de dados.
 ## 5. Exclusão lógica
 
 Usuários, categorias, subcategorias, serviços, perfis de prestador e contratações **não são apagados do banco**: recebem um status ou flag (`INATIVO`, `INATIVA`, `ativa=false`, `CANCELADA`). Isso preserva os vínculos e o histórico. Apenas as **disponibilidades** são removidas fisicamente.
+
+---
+
+## 6. Reputação do cliente e chat
+
+Reciprocidade: o prestador também avalia o cliente (mesmas regras de liberação das avaliações do prestador) e o cliente tem nível, calculado pela mesma lógica `NivelProfissional`, com base nos serviços concluídos, cancelamentos feitos por ele e nas notas recebidas dos prestadores.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/clientes/{usuarioId}/perfil` | Perfil público do cliente (nome abreviado, nível, estatísticas) — exige login |
+| GET | `/clientes/{usuarioId}/avaliacoes` | Avaliações públicas feitas por prestadores |
+| GET | `/clientes/{usuarioId}/nivel` | Detalhe do nível e dos requisitos do próximo |
+| GET | `/conversas` | Conversas do usuário logado, com última mensagem e não lidas |
+| POST | `/conversas` | `{ usuarioId }` — abre (ou retoma) a conversa com outra pessoa |
+| GET | `/conversas/{id}/mensagens?apos=` | Últimas 100 mensagens ou só as posteriores ao id informado |
+| POST | `/conversas/{id}/mensagens` | `{ texto, servicoId? }` — envia mensagem, opcionalmente marcando um serviço |
+| POST | `/conversas/{id}/lida` | Marca a conversa como lida |
+| GET | `/conversas/pessoas?q=` | Busca pessoas pelo nome (mínimo 2 letras) |
+| GET | `/notificacoes/resumo` | Agora também traz `mensagensNaoLidas` (bolinha do chat) |
+
+O chat funciona entre quaisquer duas pessoas (cliente/cliente, cliente/prestador, prestador/prestador). Só os dois participantes acessam a conversa (os demais recebem 404). As mensagens são atualizadas por consulta periódica (sem WebSocket).

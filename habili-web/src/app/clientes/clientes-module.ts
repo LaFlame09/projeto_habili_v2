@@ -13,12 +13,15 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SharedModule } from '../shared/shared-module';
 import { ClientesRoutingModule } from './clientes-routing-module';
 import { Cadastro } from './cadastro/cadastro';
+import { PerfilCliente } from './perfil/perfil';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
-  declarations: [Cadastro],
+  declarations: [Cadastro, PerfilCliente],
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,

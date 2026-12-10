@@ -12,7 +12,7 @@ describe('MeusPedidos', () => {
   let fixture: ComponentFixture<MeusPedidos>;
   let http: HttpTestingController;
   const tela = () => fixture.nativeElement as HTMLElement;
-  const botoes = () => Array.from(tela().querySelectorAll('button')).map((b) => b.textContent!.trim());
+  const botoes = () => Array.from(tela().querySelectorAll('button:not(.msg-parte)')).map((b) => b.textContent!.trim());
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

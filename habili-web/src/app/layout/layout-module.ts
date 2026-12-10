@@ -7,12 +7,15 @@ import { MatMenuModule } from '@angular/material/menu';
 
 import { SharedModule } from '../shared/shared-module';
 import { LayoutRoutingModule } from './layout-routing-module';
+import { FormsModule } from '@angular/forms';
 import { Layout } from './layout/layout';
+import { ChatDock } from './chat-dock/chat-dock';
 
 @NgModule({
-  declarations: [Layout],
+  declarations: [Layout, ChatDock],
   imports: [
     CommonModule,
+    FormsModule,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,

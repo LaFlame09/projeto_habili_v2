@@ -1,0 +1,25 @@
+.pagina { padding: 24px 16px 48px; max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
+.cartao { background: #fff; border: 1px solid var(--hb-linha); border-radius: 18px; padding: 20px; box-shadow: 0 2px 10px rgba(16, 29, 53, .04); }
+.topo { display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  .dados { flex: 1; min-width: 220px; display: grid; gap: 6px; h1 { margin: 0; font-size: 24px; color: var(--hb-marinho); } }
+  .selos { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nivel { background: var(--hb-marinho); color: var(--hb-limao); display: inline-flex; align-items: center; gap: 4px; .material-symbols-outlined { font-size: 16px; } }
+  .desde { color: #6b768d; display: inline-flex; align-items: center; gap: 2px; .material-symbols-outlined { font-size: 16px; } }
+  .acoes .btn { display: inline-flex; align-items: center; gap: 6px; }
+}
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  article { background: #fff; border: 1px solid var(--hb-linha); border-radius: 14px; padding: 14px; text-align: center; display: grid; gap: 2px; }
+  strong { font-size: 26px; color: var(--hb-azul); } small { color: #6b768d; } }
+.bloco h2 { margin: 0 0 12px; font-size: 18px; color: var(--hb-marinho); }
+.criterios { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px;
+  li { display: grid; grid-template-columns: 1fr 120px 36px; gap: 10px; align-items: center; font-size: 14px; }
+  .barra { height: 8px; background: var(--hb-nuvem); border-radius: 99px; overflow: hidden; span { display: block; height: 100%; background: var(--hb-azul); } } }
+.avaliacao { border-top: 1px solid var(--hb-linha); padding: 12px 0; display: grid; gap: 6px;
+  header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; small { color: #6b768d; } }
+  p { margin: 0; }
+  .resposta { background: var(--hb-nuvem); border-radius: 10px; padding: 8px 12px; strong { font-size: 12px; } }
+  textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--hb-linha); border-radius: 10px; padding: 8px; font: inherit; }
+  .erro { color: #C0392B; font-size: 13px; } }
+.aviso, .estado { color: #6b768d; text-align: center; padding: 24px 0; }
+.estado { display: grid; gap: 10px; justify-items: center; .material-symbols-outlined { font-size: 40px; } }
+@media (max-width: 520px) { .numeros { grid-template-columns: 1fr; } .criterios li { grid-template-columns: 1fr 80px 32px; } }

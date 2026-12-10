@@ -16,6 +16,8 @@ public interface ContratacaoRepositorio extends JpaRepository<Contratacao, Long>
 
     long countByStatus(StatusContratacao status);
 
+    long countByClienteIdAndStatus(Long clienteId, StatusContratacao status);
+
     // quantas contratações concluídas cada prestador tem (para o perfil público)
     interface TotalPorPrestador {
         Long getPrestadorId();

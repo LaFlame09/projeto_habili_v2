@@ -12,15 +12,17 @@
   } @else if (perfil(); as p) {
     <div class="topo">
       <div class="cartao identidade">
-        <span class="avatar grande">{{ p.nome | iniciais }}</span>
+        <app-avatar tamanho="grande" [nome]="p.nome" [fotoUrl]="p.fotoUrl" />
         <div class="dados">
           <h1>{{ p.nome }} @if (p.verificado) { <span class="material-symbols-outlined verificado-icone" aria-label="Perfil verificado">verified</span> }</h1>
           <p class="cats">{{ p.categorias.join(' · ') || 'Profissional' }}</p>
+          <app-estrelas [nota]="p.notaMedia" [total]="p.notaMedia != null ? p.totalAvaliacoes : null" />
           <p class="local">
             @if (p.cidade) { <span><span class="material-symbols-outlined">location_on</span>{{ p.cidade }}{{ p.uf ? ' - ' + p.uf : '' }}</span> }
             @if (p.raioAtendimentoKm) { <span><span class="material-symbols-outlined">near_me</span>Atende em até {{ p.raioAtendimentoKm }} km</span> }
           </p>
           <div class="selos">
+            <span class="selo selo-azul"><span class="material-symbols-outlined">workspace_premium</span> Nível {{ p.nivel }}</span>
             @if (p.verificado) { <span class="selo"><span class="material-symbols-outlined">shield</span> Verificado</span> }
             @if (p.agendaCheia) { <span class="selo aviso-selo">Agenda cheia</span> } @else { <span class="selo selo-azul">Agenda aberta</span> }
           </div>
@@ -33,6 +35,9 @@
           <p class="preco">{{ p.menorPreco | currency: 'BRL' : 'symbol' : '1.0-2' }}<span>{{ p.tipoCobrancaMenorPreco ? sufixo[p.tipoCobrancaMenorPreco] : '' }}</span></p>
         }
         <button type="button" class="btn btn-limao btn-bloco" [disabled]="!servicos().length" (click)="solicitar()">Solicitar serviço</button>
+        @if (!ehDono()) {
+          <button type="button" class="btn btn-contorno btn-bloco" (click)="mensagem()"><span class="material-symbols-outlined">chat</span> Enviar mensagem</button>
+        }
         <button type="button" class="btn btn-contorno btn-bloco" [class.salvo]="favoritos.profissionalFavorito(p.id)" (click)="favoritos.alternarProfissional(p.id)">
           <span class="material-symbols-outlined">{{ favoritos.profissionalFavorito(p.id) ? 'favorite' : 'favorite_border' }}</span>
           {{ favoritos.profissionalFavorito(p.id) ? 'Salvo' : 'Salvar' }}
@@ -42,6 +47,7 @@
 
     <ul class="numeros">
       <li><strong>{{ p.servicosConcluidos }}</strong><span>serviços concluídos</span></li>
+      <li><strong>{{ p.notaMedia != null ? (p.notaMedia | number: '1.1-1') : '—' }}</strong><span>{{ p.totalAvaliacoes }} {{ p.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }}</span></li>
       <li><strong>{{ p.servicosAtivos }}</strong><span>{{ p.servicosAtivos === 1 ? 'serviço ativo' : 'serviços ativos' }}</span></li>
       <li><strong>{{ anosNaPlataforma() > 0 ? anosNaPlataforma() + (anosNaPlataforma() === 1 ? ' ano' : ' anos') : 'Novo' }}</strong><span>na plataforma</span></li>
     </ul>
@@ -49,6 +55,8 @@
     <div class="abas" role="tablist">
       <button type="button" role="tab" [class.ativo]="aba() === 'sobre'" [attr.aria-selected]="aba() === 'sobre'" (click)="aba.set('sobre')">Sobre</button>
       <button type="button" role="tab" [class.ativo]="aba() === 'servicos'" [attr.aria-selected]="aba() === 'servicos'" (click)="aba.set('servicos')">Serviços ({{ servicos().length }})</button>
+      <button type="button" role="tab" [class.ativo]="aba() === 'portfolio'" [attr.aria-selected]="aba() === 'portfolio'" (click)="aba.set('portfolio')">Portfólio ({{ portfolio().length }})</button>
+      <button type="button" role="tab" [class.ativo]="aba() === 'avaliacoes'" [attr.aria-selected]="aba() === 'avaliacoes'" (click)="aba.set('avaliacoes')">Avaliações ({{ p.totalAvaliacoes }})</button>
     </div>
 
     @if (aba() === 'sobre') {
@@ -56,6 +64,85 @@
         <h2>Sobre {{ p.nome.split(' ')[0] }}</h2>
         @if (p.biografia) { <p class="bio">{{ p.biografia }}</p> } @else { <p class="aviso">Este profissional ainda não escreveu uma apresentação.</p> }
         <p class="aviso">Na HABILI desde {{ desdeTexto() }}.</p>
+      </div>
+      @if (nivel(); as n) {
+        <div class="cartao bloco nivel">
+          <h2>Nível {{ n.atual.nome }}</h2>
+          @if (n.proximo; as prox) {
+            <p class="aviso">Para chegar a <strong>{{ prox.nome }}</strong>:</p>
+            <ul class="requisitos">
+              @for (r of n.requisitos; track r.descricao) {
+                <li [class.ok]="r.cumprido">
+                  <span>{{ r.descricao }}</span>
+                  <span class="barra"><span [style.width.%]="percentual(r)"></span></span>
+                  <small>{{ r.atual }} / {{ r.necessario }}</small>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="aviso">Nível máximo da HABILI.</p>
+          }
+        </div>
+      }
+    } @else if (aba() === 'portfolio') {
+      <div class="cartao bloco">
+        @if (ehDono()) {
+          <a class="btn btn-azul btn-pequeno gerenciar" routerLink="/meu-portfolio"><span class="material-symbols-outlined">edit</span> Gerenciar portfólio</a>
+        }
+        @if (portfolio().length) {
+          <ul class="galeria">
+            @for (item of portfolio(); track item.id) {
+              <li>
+                <button type="button" class="abrir" (click)="ampliarPortfolio.set($index)" aria-label="Ampliar foto"><img [src]="url(item.url)" [alt]="item.legenda || 'Trabalho de ' + p.nome" loading="lazy"></button>
+                @if (item.legenda) { <small>{{ item.legenda }}</small> }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="aviso">{{ ehDono() ? 'Mostre seus melhores trabalhos: adicione fotos ao seu portfólio.' : 'Este profissional ainda não publicou fotos de trabalhos.' }}</p>
+        }
+      </div>
+    } @else if (aba() === 'avaliacoes') {
+      <div class="cartao bloco">
+        @if (avaliacoes(); as a) {
+          @if (a.resumo.total === 0) {
+            <p class="aviso">Ainda não há avaliações públicas. Elas aparecem depois de serviços concluídos.</p>
+          } @else {
+            <div class="resumo-notas">
+              <strong class="grande-nota">{{ a.resumo.notaMedia | number: '1.1-1' }}</strong>
+              <app-estrelas [nota]="a.resumo.notaMedia" [total]="a.resumo.total" />
+            </div>
+            <ul class="criterios">
+              @for (c of criterios(); track c.chave) {
+                <li><span>{{ c.nome }}</span><span class="barra"><span [style.width.%]="c.media * 20"></span></span><small>{{ c.media | number: '1.1-1' }}</small></li>
+              }
+            </ul>
+            @for (av of a.avaliacoes; track av.id) {
+              <article class="avaliacao">
+                <header><app-avatar tamanho="mini" [nome]="av.autor.nome" [fotoUrl]="av.autor.fotoUrl" /> <strong>{{ av.autor.nome }}</strong> <app-estrelas [nota]="av.notaGeral" /> <small>{{ av.criadoEm | date: 'dd/MM/yyyy' }} · {{ av.servico }}</small></header>
+                @if (av.comentario) { <p>{{ av.comentario }}</p> }
+                @if (av.fotos.length) {
+                  <ul class="galeria pequena">
+                    @for (f of av.fotos; track f; let k = $index) { <li><button type="button" class="abrir" (click)="ampliarAvaliacao.set({ fotos: av.fotos, indice: k })" aria-label="Ampliar foto"><img [src]="url(f)" alt="Foto do serviço enviada pelo cliente" loading="lazy"></button></li> }
+                  </ul>
+                }
+                @if (av.resposta) {
+                  <div class="resposta"><strong>Resposta do profissional</strong><p>{{ av.resposta }}</p></div>
+                } @else if (ehDono()) {
+                  @if (respondendo() === av.id) {
+                    <textarea rows="2" maxlength="500" name="resposta" [(ngModel)]="textoResposta" aria-label="Sua resposta"></textarea>
+                    @if (erroResposta()) { <p class="erro" role="alert">{{ erroResposta() }}</p> }
+                    <button type="button" class="btn btn-azul btn-pequeno" (click)="enviarResposta(av)">Publicar resposta</button>
+                  } @else {
+                    <button type="button" class="btn btn-contorno btn-pequeno" (click)="abrirResposta(av)">Responder</button>
+                  }
+                }
+              </article>
+            }
+          }
+        } @else {
+          <p class="aviso">Carregando avaliações…</p>
+        }
       </div>
     } @else {
       <div id="servicos-do-perfil" class="grade">
@@ -65,3 +152,6 @@
     }
   }
 </section>
+
+<app-lightbox [fotos]="galeriaPortfolio()" [inicio]="ampliarPortfolio()" (fechar)="ampliarPortfolio.set(null)" />
+<app-lightbox [fotos]="galeriaAvaliacao()" [inicio]="ampliarAvaliacao()?.indice ?? null" (fechar)="ampliarAvaliacao.set(null)" />

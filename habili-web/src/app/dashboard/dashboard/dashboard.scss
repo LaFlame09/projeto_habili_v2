@@ -21,3 +21,13 @@
   &.status-RECUSADA, &.status-CANCELADA { background: var(--hb-erro-claro); color: var(--hb-erro); } }
 .vazio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 16px; text-align: center; background: #fff; border: 1px dashed var(--hb-borda); border-radius: 16px; color: var(--hb-suave); .material-symbols-outlined { font-size: 36px; color: #9aa6bd; } p { margin: 0; } }
 @media (max-width: 900px) { .cartoes, .cartoes.cinco { grid-template-columns: 1fr; } .painel { padding: 20px 16px 48px; } .item { flex-wrap: wrap; .data { order: 4; width: 100%; padding-left: 62px; } } }
+
+.abas { display: flex; gap: 8px; border-bottom: 1px solid var(--hb-borda, #E3E9F5); margin-bottom: 20px; }
+.abas button { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border: 0; background: none; font: 700 14px var(--hb-fonte); color: var(--hb-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.abas button.ativo { color: var(--hb-azul, #2864F0); border-color: var(--hb-azul, #2864F0); }
+.abas .material-symbols-outlined { font-size: 20px; }
+
+.papeis { display: inline-flex; background: var(--hb-nuvem, #F5F7FB); border-radius: 99px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+.papeis button { border: 0; background: none; padding: 8px 16px; border-radius: 99px; font: 700 13px var(--hb-fonte); color: var(--hb-suave); cursor: pointer; }
+.papeis button.ativo { background: var(--hb-marinho, #101D35); color: #fff; }
+.ver-perfil { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--hb-azul, #2864F0); }

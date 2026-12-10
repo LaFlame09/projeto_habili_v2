@@ -37,7 +37,8 @@ public record ContratacaoResposta(
             Resumo subcategoria) {
     }
 
-    public record ParteResumo(Long id, String nome, String cidade, String uf, String telefone, Endereco endereco) {
+    public record ParteResumo(Long id, String nome, String cidade, String uf, String telefone, Endereco endereco,
+            String fotoUrl) {
     }
 
     public record Endereco(String logradouro, String numero, String complemento, String bairro, String cidade,
@@ -91,6 +92,6 @@ public record ContratacaoResposta(
                         usuario.getBairro(), usuario.getCidade(), usuario.getUf(), usuario.getCep())
                 : null;
         return new ParteResumo(usuario.getId(), usuario.getNome(), usuario.getCidade(), usuario.getUf(),
-                mostrarTelefone ? usuario.getTelefone() : null, endereco);
+                mostrarTelefone ? usuario.getTelefone() : null, endereco, usuario.getFotoUrl());
     }
 }

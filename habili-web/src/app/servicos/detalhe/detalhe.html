@@ -26,7 +26,7 @@
 
         <div class="prestador-linha">
           <a [routerLink]="['/profissionais', servico.prestador.id]" class="quem">
-            <span class="avatar medio">{{ servico.prestador.nome | iniciais }}</span>
+            <app-avatar tamanho="medio" [nome]="servico.prestador.nome" [fotoUrl]="servico.prestador.fotoUrl" />
             <span>
               <strong>{{ servico.prestador.nome }}
                 @if (servico.prestador.verificado) { <span class="material-symbols-outlined verificado-icone" aria-label="Verificado">verified</span> }
@@ -76,6 +76,9 @@
             <button class="btn btn-limao btn-bloco solicitar" type="button" (click)="solicitar()">Contratar agora</button>
           } @else {
             <p class="aviso">Preencha o pedido ao lado.</p>
+          }
+          @if (!ehMeuServico()) {
+            <button class="btn btn-contorno btn-bloco" type="button" (click)="mensagem()"><span class="material-symbols-outlined">chat</span> Enviar mensagem sobre o serviço</button>
           }
           <p class="ou">Ou conheça o profissional</p>
           <a class="btn btn-contorno btn-bloco" [routerLink]="['/profissionais', servico.prestador.id]">Ver perfil</a>

@@ -27,6 +27,13 @@ export class Prestador {
     );
   }
 
+  // id do perfil de prestador do usuário logado (usado em /prestadores/{id}/...)
+  perfilId(): Observable<number> {
+    const usuario = this.auth.usuario();
+    if (!usuario) return throwError(() => new Error('É necessário entrar na conta.'));
+    return this.http.get<{ id: number }>(`${environment.apiUrl}/usuarios/${usuario.id}/prestador`).pipe(map((p) => p.id));
+  }
+
   verificar(): Observable<boolean> {
     const usuario = this.auth.usuario();
     if (!usuario) {

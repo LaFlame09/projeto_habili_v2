@@ -19,3 +19,28 @@
   .identidade { flex-direction: column; align-items: flex-start; padding: 20px; gap: 16px; }
   .avatar.grande { width: 88px; height: 88px; font-size: 30px; border-radius: 22px; }
 }
+
+.requisitos, .criterios { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.requisitos li, .criterios li { display: grid; grid-template-columns: minmax(120px, 1.2fr) 2fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.requisitos li.ok small { color: #2f8f3a; }
+.barra { height: 8px; border-radius: 99px; background: #E3E9F5; overflow: hidden; }
+.barra > span { display: block; height: 100%; background: var(--hb-azul, #2864F0); border-radius: 99px; }
+.resumo-notas { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.grande-nota { font-size: 40px; line-height: 1; color: var(--hb-marinho, #101D35); }
+.avaliacao { border-top: 1px solid #E3E9F5; margin-top: 16px; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.avaliacao header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.avaliacao p { margin: 0; }
+.avaliacao small { color: var(--hb-suave); }
+.avaliacao textarea { width: 100%; box-sizing: border-box; border: 1px solid #D5DCEB; border-radius: 10px; padding: 10px; font: inherit; }
+.resposta { background: var(--hb-nuvem, #F5F7FB); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
+.erro { color: var(--hb-erro); font-size: 13px; }
+@media (max-width: 600px) { .requisitos li, .criterios li { grid-template-columns: 1fr auto; } .barra { grid-column: 1 / -1; order: 3; } }
+
+.galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.galeria li { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.galeria img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; display: block; background: #E3E9F5; }
+.galeria small { color: var(--hb-suave); }
+.galeria.pequena { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%; }
+.galeria.pequena img { aspect-ratio: 1; border-radius: 10px; }
+.abrir { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; border-radius: inherit; }
+.gerenciar { margin-bottom: 14px; }

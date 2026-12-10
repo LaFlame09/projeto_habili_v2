@@ -1,0 +1,93 @@
+<section class="portfolio">
+  <header class="topo">
+    <div>
+      <h1>Meu portfólio</h1>
+      <p>Mostre seus melhores trabalhos. As fotos aparecem na aba "Portfólio" do seu perfil público.</p>
+    </div>
+    <span class="contador">{{ itens()?.length ?? 0 }} / {{ maximo }} fotos</span>
+  </header>
+
+  <div class="abas" role="tablist">
+    <button type="button" role="tab" [class.ativo]="aba() === 'trabalhos'" [attr.aria-selected]="aba() === 'trabalhos'" (click)="aba.set('trabalhos')">
+      <span class="material-symbols-outlined">photo_library</span> Meus trabalhos
+    </button>
+    <button type="button" role="tab" [class.ativo]="aba() === 'avaliacoes'" [attr.aria-selected]="aba() === 'avaliacoes'" (click)="aba.set('avaliacoes')">
+      <span class="material-symbols-outlined">rate_review</span> Imagens de avaliações
+      @if (fotosAvaliacoes()?.length) { <span class="contagem">{{ fotosAvaliacoes()!.length }}</span> }
+    </button>
+  </div>
+
+  @if (erro()) { <p class="msg erro" role="alert">{{ erro() }}</p> }
+  @if (aviso()) { <p class="msg ok" role="status">{{ aviso() }}</p> }
+
+  @if (aba() === 'trabalhos') {
+    <div class="envio">
+      <input type="text" name="legenda" maxlength="200" [(ngModel)]="legendaNova" placeholder="Legenda (opcional) — ex.: Pintura de sala, antes e depois" aria-label="Legenda da próxima foto">
+      <label class="btn btn-azul" [class.desativado]="enviando() || cheio()">
+        <span class="material-symbols-outlined">add_a_photo</span> {{ enviando() ? 'Enviando…' : 'Adicionar fotos' }}
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden [disabled]="enviando() || cheio()" (change)="adicionar($event)">
+      </label>
+    </div>
+    <small class="dica">JPG, PNG ou WEBP, até 5 MB cada. Você pode escolher várias fotos de uma vez.</small>
+
+    @if (itens(); as lista) {
+      @if (lista.length) {
+        <ul class="grade">
+          @for (item of lista; track item.id; let i = $index) {
+            <li class="item">
+              <button type="button" class="foto" (click)="ampliar.set(i)" aria-label="Ampliar foto">
+                <img [src]="url(item.url)" [alt]="item.legenda || 'Foto do portfólio'" loading="lazy">
+                @if (item.origemAvaliacao) { <span class="selo-origem">De avaliação</span> }
+              </button>
+              @if (editando() === item.id) {
+                <div class="edicao">
+                  <input type="text" name="legendaEdicao" maxlength="200" [(ngModel)]="legendaEdicao" aria-label="Legenda da foto" (keydown.enter)="salvarLegenda(item)">
+                  <button type="button" class="btn btn-azul btn-pequeno" (click)="salvarLegenda(item)">Salvar</button>
+                  <button type="button" class="btn btn-contorno btn-pequeno" (click)="editando.set(null)">Cancelar</button>
+                </div>
+              } @else {
+                <p class="legenda">{{ item.legenda || 'Sem legenda' }}</p>
+                <div class="acoes">
+                  <button type="button" class="btn btn-contorno btn-pequeno" (click)="comecarEdicao(item)"><span class="material-symbols-outlined">edit</span> Editar</button>
+                  <button type="button" class="btn btn-contorno btn-pequeno perigo" (click)="excluir(item)"><span class="material-symbols-outlined">delete</span> Excluir</button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="vazio"><span class="material-symbols-outlined">add_photo_alternate</span><p>Seu portfólio está vazio. Adicione as primeiras fotos dos seus trabalhos.</p></div>
+      }
+    } @else {
+      <div class="vazio"><p>Carregando…</p></div>
+    }
+  } @else {
+    <p class="dica">Fotos que clientes anexaram ao avaliar você. Escolha as que quer mostrar no seu portfólio.</p>
+    @if (fotosAvaliacoes(); as fotos) {
+      @if (fotos.length) {
+        <ul class="grade">
+          @for (f of fotos; track f.url; let i = $index) {
+            <li class="item">
+              <button type="button" class="foto" (click)="ampliarAvaliacao.set(i)" aria-label="Ampliar foto">
+                <img [src]="url(f.url)" [alt]="'Foto enviada por ' + f.autor" loading="lazy">
+              </button>
+              <p class="legenda"><strong>{{ f.autor }}</strong> · {{ f.nota | number: '1.1-1' }} ★<br><small>{{ f.servico }}</small></p>
+              @if (f.noPortfolio) {
+                <span class="no-portfolio"><span class="material-symbols-outlined">check_circle</span> No portfólio</span>
+              } @else {
+                <button type="button" class="btn btn-limao btn-pequeno" [disabled]="cheio()" (click)="usarDeAvaliacao(f)"><span class="material-symbols-outlined">add</span> Adicionar ao portfólio</button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="vazio"><span class="material-symbols-outlined">image_search</span><p>Nenhum cliente anexou fotos às avaliações ainda. Quando anexarem, elas aparecem aqui.</p></div>
+      }
+    } @else {
+      <div class="vazio"><p>Carregando…</p></div>
+    }
+  }
+</section>
+
+<app-lightbox [fotos]="galeria()" [inicio]="ampliar()" (fechar)="ampliar.set(null)" />
+<app-lightbox [fotos]="fotosAvaliacoesGaleria()" [inicio]="ampliarAvaliacao()" (fechar)="ampliarAvaliacao.set(null)" />

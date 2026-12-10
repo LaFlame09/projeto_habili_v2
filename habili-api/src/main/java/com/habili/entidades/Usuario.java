@@ -107,6 +107,16 @@ public class Usuario {
     @Column(nullable = false, length = 20)
     private StatusUsuario status = StatusUsuario.ATIVO;
 
+    // nome do arquivo da foto de perfil (nulo = mostra as iniciais); só o servidor altera
+    @JsonIgnore
+    @Column(name = "foto_perfil", length = 40)
+    private String fotoPerfil;
+
+    // última vez que o prestador abriu "Pedidos recebidos"; pedidos pendentes criados depois disso são "novos"
+    @JsonIgnore
+    @Column(name = "pedidos_vistos_em")
+    private LocalDateTime pedidosVistosEm;
+
     // endereço
     @Pattern(regexp = "\\d{8}", message = "CEP deve ter 8 dígitos")
     @Column(length = 8)
@@ -152,6 +162,12 @@ public class Usuario {
     @UpdateTimestamp
     @Column(name = "atualizado_em", nullable = false)
     private LocalDateTime atualizadoEm;
+
+    // caminho público da foto (relativo à API) ou nulo
+    @JsonProperty(value = "fotoUrl", access = JsonProperty.Access.READ_ONLY)
+    public String getFotoUrl() {
+        return fotoPerfil == null ? null : "/arquivos/" + fotoPerfil;
+    }
 
     // setters que tiram a máscara
     public void setDocumento(String documento) {

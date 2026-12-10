@@ -80,3 +80,11 @@
 
 .solo { .cabecalho, .rodape { display: none; } }
 @media (max-width: 900px) { .solo .inferior { display: none; } .solo { padding-bottom: 0; } }
+
+// bolinha de pedidos novos (menu lateral) e ponto na barra inferior
+.lateral nav a.com-bolinha { position: relative; }
+.bolinha { position: absolute; left: 30px; top: 5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--hb-limao); color: var(--hb-marinho); font: 800 11px var(--hb-fonte); border: 2px solid var(--hb-marinho); box-sizing: content-box; animation: pulsar 2s ease-in-out infinite; }
+@keyframes pulsar { 0%, 100% { box-shadow: 0 0 0 0 rgba(185, 243, 107, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(185, 243, 107, 0); } }
+@media (prefers-reduced-motion: reduce) { .bolinha { animation: none; } }
+.inferior a { position: relative; }
+.inferior .ponto { position: absolute; top: 7px; left: calc(50% + 6px); width: 10px; height: 10px; border-radius: 50%; background: #E5484D; border: 2px solid #fff; }

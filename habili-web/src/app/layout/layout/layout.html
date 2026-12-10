@@ -16,7 +16,7 @@
         @if (auth.usuario(); as usuario) {
           <a class="btn btn-contorno-claro btn-pequeno painel-link" routerLink="/dashboard">Meu painel</a>
           <a class="avatar-link" routerLink="/dashboard" [attr.aria-label]="'Conta de ' + usuario.nome">
-            <span class="avatar">{{ usuario.nome | iniciais }}</span>
+            <app-avatar [nome]="usuario.nome" [fotoUrl]="usuario.fotoUrl" />
           </a>
         } @else {
           <a class="btn btn-azul btn-pequeno" routerLink="/login">Entrar</a>
@@ -39,7 +39,12 @@
           @if (prestador.ehPrestador()) {
             <a routerLink="/meus-servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">handyman</span> Meus serviços</a>
             <a routerLink="/minha-disponibilidade" routerLinkActive="ativo"><span class="material-symbols-outlined">calendar_month</span> Agenda</a>
-            <a routerLink="/pedidos/recebidos" routerLinkActive="ativo"><span class="material-symbols-outlined">inbox</span> Pedidos recebidos</a>
+            <a routerLink="/pedidos/recebidos" routerLinkActive="ativo" class="com-bolinha"><span class="material-symbols-outlined">inbox</span> Pedidos recebidos
+              @if (notificacoes.pedidosNovos() > 0) {
+                <span class="bolinha" role="status" [attr.aria-label]="notificacoes.pedidosNovos() + ' novos pedidos não vistos'">{{ notificacoes.pedidosNovos() > 9 ? '9+' : notificacoes.pedidosNovos() }}</span>
+              }
+            </a>
+            <a routerLink="/meu-portfolio" routerLinkActive="ativo"><span class="material-symbols-outlined">photo_library</span> Portfólio</a>
           }
           <a routerLink="/pedidos" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
             <span class="material-symbols-outlined">receipt_long</span> Minhas contratações
@@ -50,6 +55,7 @@
           }
           @if (usuario.perfil === 'ADMIN') {
             <a routerLink="/gestao-categorias" routerLinkActive="ativo"><span class="material-symbols-outlined">category</span> Categorias</a>
+            <a routerLink="/gestao-disputas" routerLinkActive="ativo"><span class="material-symbols-outlined">gavel</span> Disputas</a>
           }
           <a routerLink="/minha-conta" routerLinkActive="ativo"><span class="material-symbols-outlined">settings</span> Configurações</a>
         </nav>
@@ -79,11 +85,16 @@
     </div>
   </footer>
 
+  <!-- ===== Chat: ícone sempre na tela ===== -->
+  @if (!solo()) { <app-chat-dock /> }
+
   <!-- ===== Barra inferior (celular) ===== -->
   <nav class="inferior" aria-label="Navegação do aplicativo">
     <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }"><span class="material-symbols-outlined">home</span>Início</a>
     <a routerLink="/servicos" routerLinkActive="ativo"><span class="material-symbols-outlined">grid_view</span>Serviços</a>
     <a routerLink="/favoritos" routerLinkActive="ativo"><span class="material-symbols-outlined">favorite</span>Favoritos</a>
-    <a [routerLink]="auth.usuario() ? '/dashboard' : '/login'" routerLinkActive="ativo"><span class="material-symbols-outlined">person</span>Perfil</a>
+    <a [routerLink]="auth.usuario() ? '/dashboard' : '/login'" routerLinkActive="ativo"><span class="material-symbols-outlined">person</span>Perfil
+      @if (notificacoes.pedidosNovos() > 0) { <span class="ponto" aria-hidden="true"></span> }
+    </a>
   </nav>
 </div>

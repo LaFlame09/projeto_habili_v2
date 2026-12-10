@@ -53,11 +53,13 @@
       } @else {
         @for (p of filtrados(); track p.id) {
           <a class="linha" [routerLink]="['/profissionais', p.id]">
-            <span class="avatar medio">{{ p.nome | iniciais }}</span>
+            <app-avatar tamanho="medio" [nome]="p.nome" [fotoUrl]="p.fotoUrl" />
             <div class="info">
               <h3>{{ p.nome }} @if (p.verificado) { <span class="material-symbols-outlined verificado-icone" aria-label="Verificado">verified</span> }</h3>
               <p class="cats">{{ p.categorias.join(' · ') || 'Profissional' }}@if (p.cidade) { <span> · {{ p.cidade }}</span> }</p>
+              <app-estrelas [nota]="p.notaMedia" [total]="p.notaMedia != null ? p.totalAvaliacoes : null" />
               <div class="selos">
+                <span class="selo selo-azul">Nível {{ p.nivel }}</span>
                 @if (p.verificado) { <span class="selo"><span class="material-symbols-outlined">shield</span> Verificado</span> }
                 @if (p.agendaCheia) { <span class="selo selo-aviso">Agenda cheia</span> } @else { <span class="selo selo-azul">Agenda aberta</span> }
                 @if (p.servicosConcluidos > 0) { <span class="selo selo-azul">{{ p.servicosConcluidos }} {{ p.servicosConcluidos === 1 ? 'serviço concluído' : 'serviços concluídos' }}</span> }

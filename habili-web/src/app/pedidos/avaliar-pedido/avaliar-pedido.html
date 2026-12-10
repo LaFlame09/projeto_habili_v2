@@ -1,0 +1,78 @@
+@if (estado(); as e) {
+  <div class="avaliacao">
+    @if (e.minha; as m) {
+      <div class="feita">
+        <span class="rotulo">Sua avaliação</span>
+        <app-estrelas [nota]="m.notaGeral" />
+        @if (m.comentario) { <p class="comentario">“{{ m.comentario }}”</p> }
+        @if (m.fotos.length) {
+          <ul class="fotos-enviadas">
+            @for (f of m.fotos; track f; let i = $index) {
+              <li><button type="button" (click)="ampliar.set({ lista: m.fotos.map(abrir), indice: i })" aria-label="Ampliar foto"><img [src]="url(f)" alt="Foto anexada à avaliação" loading="lazy" /></button></li>
+            }
+          </ul>
+        }
+        @if (e.aguardandoOutraParte) {
+          <p class="aviso">A avaliação do cliente aparece no perfil quando as duas partes avaliarem ou após 14 dias.</p>
+        }
+      </div>
+      @if (e.daOutraParte; as o) {
+        <div class="feita">
+          <span class="rotulo">Avaliação recebida</span>
+          <app-estrelas [nota]="o.notaGeral" />
+          @if (o.comentario) { <p class="comentario">“{{ o.comentario }}”</p> }
+          @if (o.fotos.length) {
+            <ul class="fotos-enviadas">
+              @for (f of o.fotos; track f; let i = $index) {
+                <li><button type="button" (click)="ampliar.set({ lista: o.fotos.map(abrir), indice: i })" aria-label="Ampliar foto"><img [src]="url(f)" alt="Foto anexada à avaliação" loading="lazy" /></button></li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    } @else if (e.podeAvaliar) {
+      @if (!aberto()) {
+        <button type="button" class="btn btn-limao btn-pequeno" (click)="aberto.set(true)">
+          <span class="material-symbols-outlined">star</span> Avaliar este serviço
+        </button>
+      } @else {
+        <form class="form" (ngSubmit)="enviar()">
+          <h3>{{ e.tipo === 'CLIENTE_AVALIA_PRESTADOR' ? 'Como foi o serviço?' : 'Como foi trabalhar com este cliente?' }}</h3>
+          @for (c of e.criterios; track c) {
+            <div class="criterio">
+              <span>{{ nomes[c] }}</span>
+              <span class="notas" role="radiogroup" [attr.aria-label]="nomes[c]">
+                @for (v of valores; track v) {
+                  <button type="button" role="radio" [attr.aria-checked]="nota(c) === v" [class.on]="v <= nota(c)" [attr.aria-label]="v + ' de 5'" (click)="escolher(c, v)">★</button>
+                }
+              </span>
+            </div>
+          }
+          <label class="rotulo" [for]="'comentario-' + pedidoId()">Comentário (opcional)</label>
+          <textarea [id]="'comentario-' + pedidoId()" name="comentario" rows="3" maxlength="1000" [(ngModel)]="comentario" placeholder="Conte como foi a experiência."></textarea>
+          <div class="fotos">
+            @for (f of fotos(); track f.previa; let i = $index) {
+              <span class="miniatura">
+                <img [src]="f.previa" [alt]="'Prévia de ' + f.arquivo.name" />
+                <button type="button" (click)="tirarFoto(i)" [attr.aria-label]="'Remover ' + f.arquivo.name">×</button>
+              </span>
+            }
+            @if (fotos().length < 3) {
+              <label class="btn btn-contorno btn-pequeno"><span class="material-symbols-outlined">add_a_photo</span> Foto do serviço (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden (change)="escolherFotos($event)"></label>
+            }
+          </div>
+          @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+          <div class="botoes">
+            <button type="submit" class="btn btn-azul btn-pequeno" [disabled]="enviando()">Enviar avaliação</button>
+            <button type="button" class="btn btn-contorno btn-pequeno" (click)="aberto.set(false)" [disabled]="enviando()">Voltar</button>
+          </div>
+        </form>
+      }
+    } @else if (e.motivo) {
+      <p class="aviso">{{ e.motivo }}</p>
+    }
+  </div>
+}
+@if (ampliar(); as a) {
+  <app-lightbox [fotos]="a.lista" [inicio]="a.indice" (fechar)="ampliar.set(null)" />
+}

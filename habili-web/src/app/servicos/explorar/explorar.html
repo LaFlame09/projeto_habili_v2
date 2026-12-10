@@ -8,16 +8,50 @@
         <span class="material-symbols-outlined">search</span>
         <input #campo type="search" placeholder="Buscar serviços..." aria-label="Buscar serviços" [value]="busca()" />
       </label>
-      <button type="button" class="btn btn-contorno-claro botao-filtros" (click)="filtrosAbertos.set(!filtrosAbertos())" [attr.aria-expanded]="filtrosAbertos()">
+      <button type="button" class="btn btn-contorno-claro botao-filtros" (click)="filtrosAbertos.set(!filtrosAbertos())" [attr.aria-expanded]="filtrosAbertos()" aria-controls="painel-filtros">
         <span class="material-symbols-outlined">tune</span> Filtros
+        @if (filtrosAtivos() > 0) { <span class="contagem" aria-label="{{ filtrosAtivos() }} filtros ativos">{{ filtrosAtivos() }}</span> }
       </button>
     </form>
+
+    @if (filtrosAbertos()) {
+      <div class="painel-filtros" id="painel-filtros" role="region" aria-label="Filtros avançados">
+        <div class="campo-filtro">
+          <label for="f-preco">Preço</label>
+          <select id="f-preco" class="entrada" [value]="faixa()" (change)="faixa.set($any($event.target).value)">
+            @for (f of faixas; track f.chave) { <option [value]="f.chave" [selected]="faixa() === f.chave">{{ f.nome }}</option> }
+          </select>
+        </div>
+        <div class="campo-filtro">
+          <label for="f-tipo">Tipo de cobrança</label>
+          <select id="f-tipo" class="entrada" [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+            <option value="" [selected]="tipo() === ''">Qualquer</option>
+            @for (t of tipos; track t.chave) { <option [value]="t.chave" [selected]="tipo() === t.chave">{{ t.nome }}</option> }
+          </select>
+        </div>
+        <div class="campo-filtro">
+          <label for="f-ordem">Ordenar por</label>
+          <select id="f-ordem" class="entrada" [value]="ordem()" (change)="ordem.set($any($event.target).value)">
+            @for (o of ordens; track o.chave) { <option [value]="o.chave" [selected]="ordem() === o.chave">{{ o.nome }}</option> }
+          </select>
+        </div>
+        <div class="campo-filtro">
+          <label for="f-cidade">Cidade ou UF</label>
+          <input id="f-cidade" class="entrada" type="text" placeholder="Ex.: Ourinhos" [value]="cidade()" (input)="cidade.set($any($event.target).value)" />
+        </div>
+        <label class="marcar"><input type="checkbox" [checked]="verificados()" (change)="verificados.set($any($event.target).checked)" /> Só profissionais verificados</label>
+        <div class="acoes-filtro">
+          <button type="button" class="btn btn-contorno-claro btn-pequeno" (click)="limparPainel()">Limpar</button>
+          <button type="button" class="btn btn-limao btn-pequeno" (click)="filtrosAbertos.set(false)">Ver {{ filtrados().length }} {{ filtrados().length === 1 ? 'resultado' : 'resultados' }}</button>
+        </div>
+      </div>
+    }
   </div>
 </section>
 
 <section class="folha">
   <div class="container grade-pagina">
-    <aside class="filtros" [class.aberto]="filtrosAbertos()" aria-label="Filtros">
+    <aside class="filtros" aria-label="Categorias">
       <h2>Categorias</h2>
       <ul>
         <li><button type="button" [class.ativo]="!grupo()" (click)="escolherGrupo('')"><span class="material-symbols-outlined">apps</span> Todas as categorias</button></li>
@@ -25,10 +59,6 @@
           <li><button type="button" [class.ativo]="grupo() === g.chave" (click)="escolherGrupo(g.chave)"><span class="material-symbols-outlined">{{ g.icone }}</span> {{ g.nome }}</button></li>
         }
       </ul>
-      <h2>Preço</h2>
-      <select class="entrada" aria-label="Faixa de preço" [value]="faixa()" (change)="faixa.set($any($event.target).value)">
-        @for (f of faixas; track f.chave) { <option [value]="f.chave" [selected]="faixa() === f.chave">{{ f.nome }}</option> }
-      </select>
     </aside>
 
     <div class="resultados">
@@ -41,7 +71,7 @@
         </div>
       }
 
-      @if (busca() || grupo()) {
+      @if (busca() || grupo() || filtrosAtivos() > 0) {
         <p class="resumo">
           {{ filtrados().length }} {{ filtrados().length === 1 ? 'resultado' : 'resultados' }}
           @if (busca()) { para "<strong>{{ busca() }}</strong>" }

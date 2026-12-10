@@ -46,6 +46,16 @@ const routes: Routes = [
         loadChildren: () => import('../gestao-categorias/gestao-categorias-module').then((m) => m.GestaoCategoriasModule),
       },
       {
+        path: 'meu-portfolio',
+        canActivate: [authGuard],
+        loadChildren: () => import('../meu-portfolio/meu-portfolio-module').then((m) => m.MeuPortfolioModule),
+      },
+      {
+        path: 'gestao-disputas',
+        canActivate: [authGuard],
+        loadChildren: () => import('../gestao-disputas/gestao-disputas-module').then((m) => m.GestaoDisputasModule),
+      },
+      {
         path: 'minha-disponibilidade',
         canActivate: [authGuard],
         loadChildren: () => import('../minha-disponibilidade/minha-disponibilidade-module').then((m) => m.MinhaDisponibilidadeModule),

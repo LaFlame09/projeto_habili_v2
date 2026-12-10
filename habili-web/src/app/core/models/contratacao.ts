@@ -38,6 +38,7 @@ export interface ParteResumo {
   uf: string | null;
   telefone: string | null;
   endereco: Endereco | null;
+  fotoUrl?: string | null;
 }
 
 // Resumo do serviço na contratação, já com categoria e subcategoria.

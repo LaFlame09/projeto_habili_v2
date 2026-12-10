@@ -1,0 +1,102 @@
+@if (auth.usuario()) {
+  <!-- botão flutuante: sempre visível, com bolinha quando há mensagens novas -->
+  <button type="button" class="botao" [class.aberto]="chat.aberto()" (click)="chat.alternar()"
+    [attr.aria-label]="total() > 0 ? 'Abrir conversas, ' + total() + ' mensagens novas' : 'Abrir conversas'" [attr.aria-expanded]="chat.aberto()">
+    <span class="material-symbols-outlined">{{ chat.aberto() ? 'close' : 'chat' }}</span>
+    @if (total() > 0 && !chat.aberto()) {
+      <span class="ponto" role="status">{{ total() > 9 ? '9+' : total() }}</span>
+    }
+  </button>
+
+  @if (chat.aberto()) {
+    <section class="painel" role="dialog" aria-label="Conversas">
+      @if (chat.ativa(); as c) {
+        <!-- ===== conversa aberta ===== -->
+        <header>
+          <button type="button" class="icone" (click)="abrirLista()" aria-label="Voltar às conversas"><span class="material-symbols-outlined">arrow_back</span></button>
+          <app-avatar tamanho="mini" [nome]="c.outro.nome" [fotoUrl]="c.outro.fotoUrl" />
+          <div class="quem">
+            <strong>{{ c.outro.nome }}</strong>
+            <a [routerLink]="['/clientes', c.outro.id]" (click)="chat.fechar()">Ver perfil</a>
+          </div>
+        </header>
+
+        <div class="mensagens" aria-live="polite">
+          @for (m of chat.mensagens(); track m.id) {
+            <div class="msg" [class.minha]="souEu(m.autorId)">
+              @if (m.servico; as s) {
+                <a class="servico-card" [routerLink]="['/servicos', s.id]" (click)="chat.fechar()">
+                  <span class="material-symbols-outlined">handyman</span>
+                  <span><strong>{{ s.titulo }}</strong><small>{{ s.prestador }} · {{ s.preco | currency: 'BRL' }} {{ sufixo[s.tipoCobranca] }}</small></span>
+                </a>
+              }
+              @if (m.texto) { <p>{{ m.texto }}</p> }
+              <time>{{ m.criadoEm | date: 'dd/MM HH:mm' }}</time>
+            </div>
+          } @empty {
+            <p class="vazio">Nenhuma mensagem ainda. Escreva a primeira!</p>
+          }
+          <span #fim></span>
+        </div>
+
+        @if (escolhendo()) {
+          <div class="marcador" role="listbox" aria-label="Escolha o serviço">
+            <header><strong>Marcar um serviço</strong><button type="button" class="icone" (click)="escolhendo.set(false)" aria-label="Fechar"><span class="material-symbols-outlined">close</span></button></header>
+            @for (s of servicosDisponiveis(); track s.id) {
+              <button type="button" class="opcao" (click)="marcar(s)"><strong>{{ s.titulo }}</strong><small>{{ s.prestador }} · {{ s.preco | currency: 'BRL' }} {{ sufixo[s.tipoCobranca] }}</small></button>
+            } @empty { <p class="vazio">Nenhum serviço ativo de vocês dois.</p> }
+          </div>
+        }
+
+        <footer>
+          @if (chat.servicoMarcado(); as s) {
+            <div class="chip"><span class="material-symbols-outlined">handyman</span><span>{{ s.titulo }}</span>
+              <button type="button" (click)="chat.servicoMarcado.set(null)" aria-label="Remover serviço marcado"><span class="material-symbols-outlined">close</span></button></div>
+          }
+          @if (chat.erro()) { <p class="erro" role="alert">{{ chat.erro() }}</p> }
+          <div class="linha">
+            <button type="button" class="icone" (click)="abrirMarcador(c)" aria-label="Marcar um serviço" title="Marcar um serviço"><span class="material-symbols-outlined">sell</span></button>
+            <textarea rows="1" maxlength="2000" name="mensagem" [(ngModel)]="texto" (keydown)="aoTeclar($event)" placeholder="Escreva uma mensagem" aria-label="Mensagem"></textarea>
+            <button type="button" class="enviar" (click)="enviar()" [disabled]="chat.enviando() || (!texto.trim())" aria-label="Enviar"><span class="material-symbols-outlined">send</span></button>
+          </div>
+        </footer>
+      } @else if (modo() === 'nova') {
+        <!-- ===== nova conversa ===== -->
+        <header>
+          <button type="button" class="icone" (click)="modo.set('lista')" aria-label="Voltar"><span class="material-symbols-outlined">arrow_back</span></button>
+          <strong>Nova conversa</strong>
+        </header>
+        <div class="busca">
+          <input type="search" name="busca" [(ngModel)]="busca" (ngModelChange)="buscar()" placeholder="Buscar pessoa pelo nome" aria-label="Buscar pessoa pelo nome" autocomplete="off">
+        </div>
+        <ul class="lista">
+          @for (p of pessoas(); track p.id) {
+            <li><button type="button" (click)="escolherPessoa(p)">
+              <app-avatar tamanho="medio" [nome]="p.nome" [fotoUrl]="p.fotoUrl" />
+              <span class="texto"><strong>{{ p.nome }}</strong><small>{{ p.prestador ? 'Profissional' : 'Cliente' }}{{ p.cidade ? ' · ' + p.cidade : '' }}</small></span>
+            </button></li>
+          } @empty {
+            <li class="vazio">{{ buscando() ? 'Buscando…' : busca.trim().length < 2 ? 'Digite pelo menos 2 letras.' : 'Ninguém encontrado.' }}</li>
+          }
+        </ul>
+      } @else {
+        <!-- ===== lista de conversas ===== -->
+        <header>
+          <strong class="titulo">Conversas</strong>
+          <button type="button" class="btn btn-azul btn-pequeno" (click)="modo.set('nova')"><span class="material-symbols-outlined">edit_square</span> Nova</button>
+        </header>
+        <ul class="lista">
+          @for (c of chat.conversas(); track c.id) {
+            <li><button type="button" (click)="chat.abrirConversa(c)" [class.nao-lida]="c.naoLidas > 0">
+              <app-avatar tamanho="medio" [nome]="c.outro.nome" [fotoUrl]="c.outro.fotoUrl" />
+              <span class="texto"><strong>{{ c.outro.nome }}</strong><small>{{ previa(c) }}</small></span>
+              @if (c.naoLidas > 0) { <span class="contador" [attr.aria-label]="c.naoLidas + ' não lidas'">{{ c.naoLidas > 9 ? '9+' : c.naoLidas }}</span> }
+            </button></li>
+          } @empty {
+            <li class="vazio">Você ainda não tem conversas. Toque em “Nova” ou use “Enviar mensagem” em um serviço ou perfil.</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}

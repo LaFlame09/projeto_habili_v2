@@ -12,8 +12,42 @@
       </button>
     </div>
   } @else {
-    <div class="lista">
-      @for (pedido of pedidos(); track pedido.id) {
+    @if (novos().length) {
+      <section class="destaque-novos" aria-label="Novos pedidos">
+        <header>
+          <span class="selo-novo"><mat-icon>notifications_active</mat-icon> {{ novos().length === 1 ? 'Novo pedido' : novos().length + ' novos pedidos' }}</span>
+          <p>Responda logo: quem responde rápido costuma fechar mais serviços.</p>
+        </header>
+        <div class="lista">
+          @for (pedido of novos(); track pedido.id) {
+            <div class="cartao-novo"><ng-container *ngTemplateOutlet="cartao; context: { $implicit: pedido }" /></div>
+          }
+        </div>
+      </section>
+    }
+
+    <div class="abas-pedidos" role="tablist" aria-label="Filtrar pedidos">
+      @for (a of abas; track a.chave) {
+        <button type="button" role="tab" [class.ativa]="aba() === a.chave" [attr.aria-selected]="aba() === a.chave" (click)="aba.set(a.chave)">
+          {{ a.nome }} <span class="contagem">{{ contagem()[a.chave] }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="lista" role="tabpanel">
+      @for (pedido of daAba(); track pedido.id) {
+        <ng-container *ngTemplateOutlet="cartao; context: { $implicit: pedido }" />
+      } @empty {
+        <div class="estado">
+          <mat-icon>inbox</mat-icon>
+          <p>{{ vazio[aba()] }}</p>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<ng-template #cartao let-pedido>
         <app-cartao-pedido [pedido]="pedido" papel="prestador">
           @if (pedido.status === 'PENDENTE') {
             @if (painelAberto(pedido.id, 'recusar')) {
@@ -127,13 +161,11 @@
           } @else if (pedido.status === 'CONTRAPROPOSTA') {
             <p class="dica">Aguardando o cliente responder à sua contraproposta.</p>
           }
+          @if (pedido.status === 'CONCLUIDA') {
+            <app-avaliar-pedido [pedidoId]="pedido.id" />
+          }
+          @if (pedido.status === 'ACEITA' || pedido.status === 'CONCLUIDA') {
+            <app-acompanhar-pedido [pedidoId]="pedido.id" [status]="pedido.status" papel="prestador" />
+          }
         </app-cartao-pedido>
-      } @empty {
-        <div class="estado">
-          <mat-icon>inbox</mat-icon>
-          <p>Você ainda não recebeu pedidos.</p>
-        </div>
-      }
-    </div>
-  }
-</section>
+</ng-template>

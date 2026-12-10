@@ -54,3 +54,16 @@
     font-size: 48px;
   }
 }
+
+// ---- pedidos recebidos: destaque dos novos e abas por status ----
+.destaque-novos { margin-bottom: 24px; padding: 18px; border-radius: 22px; background: linear-gradient(135deg, #F1FADF, #E6F0FF); border: 2px solid var(--hb-limao, #B9F36B); }
+.destaque-novos header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
+.destaque-novos header p { margin: 0; color: var(--hb-suave); font-size: 14px; }
+.selo-novo { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; background: var(--hb-marinho, #101D35); color: var(--hb-limao, #B9F36B); font-weight: 800; font-size: 14px; }
+.selo-novo mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.cartao-novo { border-radius: 18px; box-shadow: 0 0 0 3px rgba(40, 100, 240, 0.35); }
+.abas-pedidos { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px; padding-bottom: 2px; }
+.abas-pedidos button { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 99px; border: 1.5px solid var(--hb-borda, #E3E9F5); background: #fff; font: 700 14px var(--hb-fonte); color: var(--hb-texto); cursor: pointer; }
+.abas-pedidos button.ativa { background: var(--hb-marinho, #101D35); border-color: var(--hb-marinho, #101D35); color: #fff; }
+.abas-pedidos .contagem { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center; background: #E9EFFD; color: var(--hb-azul, #2864F0); font-size: 12px; }
+.abas-pedidos button.ativa .contagem { background: var(--hb-limao, #B9F36B); color: var(--hb-marinho, #101D35); }

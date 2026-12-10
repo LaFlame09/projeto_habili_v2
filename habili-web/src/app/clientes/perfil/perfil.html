@@ -1,0 +1,74 @@
+<div class="container pagina">
+  @if (perfil(); as p) {
+    <header class="topo cartao">
+      <app-avatar tamanho="grande" [nome]="p.nome" [fotoUrl]="p.fotoUrl" />
+      <div class="dados">
+        <h1>{{ p.nome }}</h1>
+        <div class="selos">
+          <span class="selo nivel"><span class="material-symbols-outlined">workspace_premium</span> Cliente {{ p.nivel }}</span>
+          @if (p.tambemPrestador) { <span class="selo">Também é profissional</span> }
+        </div>
+        <app-estrelas [nota]="p.notaMedia" [total]="p.totalAvaliacoes" />
+        <small class="desde">
+          @if (p.cidade) { <span class="material-symbols-outlined">location_on</span>{{ p.cidade }}{{ p.uf ? ' - ' + p.uf : '' }} · }
+          Na HABILI desde {{ p.desde | date: 'MM/yyyy' }}
+        </small>
+      </div>
+      <div class="acoes">
+        @if (ehEu()) {
+          <a class="btn btn-azul" routerLink="/dashboard">Ver meu progresso</a>
+        } @else {
+          <button type="button" class="btn btn-limao" (click)="conversar()"><span class="material-symbols-outlined">chat</span> Enviar mensagem</button>
+        }
+      </div>
+    </header>
+
+    <div class="numeros">
+      <article><strong>{{ p.contratacoesConcluidas }}</strong><small>Serviços concluídos</small></article>
+      <article><strong>{{ p.totalAvaliacoes }}</strong><small>Avaliações de profissionais</small></article>
+      <article><strong>{{ p.cancelamentos }}</strong><small>Cancelamentos</small></article>
+    </div>
+
+    <section class="cartao bloco" aria-label="Avaliações dos profissionais">
+      <h2>O que os profissionais dizem</h2>
+      @if (avaliacoes(); as a) {
+        @if (a.resumo.total === 0) {
+          <p class="aviso">Ainda não há avaliações públicas. Elas aparecem depois de serviços concluídos.</p>
+        } @else {
+          <ul class="criterios">
+            @for (c of criterios(); track c.chave) {
+              <li><span>{{ c.nome }}</span><span class="barra"><span [style.width.%]="c.media * 20"></span></span><small>{{ c.media | number: '1.1-1' }}</small></li>
+            }
+          </ul>
+          @for (av of a.avaliacoes; track av.id) {
+            <article class="avaliacao">
+              <header><app-avatar tamanho="mini" [nome]="av.autor.nome" [fotoUrl]="av.autor.fotoUrl" /> <strong>{{ av.autor.nome }}</strong> <app-estrelas [nota]="av.notaGeral" /> <small>{{ av.criadoEm | date: 'dd/MM/yyyy' }} · {{ av.servico }}</small></header>
+              @if (av.comentario) { <p>{{ av.comentario }}</p> }
+              @if (av.resposta) {
+                <div class="resposta"><strong>Resposta do cliente</strong><p>{{ av.resposta }}</p></div>
+              } @else if (ehEu()) {
+                @if (respondendo() === av.id) {
+                  <textarea rows="2" maxlength="500" name="resposta" [(ngModel)]="textoResposta" aria-label="Sua resposta"></textarea>
+                  @if (erroResposta()) { <p class="erro" role="alert">{{ erroResposta() }}</p> }
+                  <button type="button" class="btn btn-azul btn-pequeno" (click)="enviarResposta(av)">Publicar resposta</button>
+                } @else {
+                  <button type="button" class="btn btn-contorno btn-pequeno" (click)="abrirResposta(av)">Responder</button>
+                }
+              }
+            </article>
+          }
+        }
+      } @else {
+        <p class="aviso">Carregando avaliações…</p>
+      }
+    </section>
+  } @else if (erro()) {
+    <div class="estado">
+      <span class="material-symbols-outlined">person_off</span>
+      <p>{{ erro() === 'nao-encontrado' ? 'Perfil não encontrado.' : 'Não foi possível carregar o perfil.' }}</p>
+      <a class="btn btn-azul" routerLink="/">Voltar ao início</a>
+    </div>
+  } @else {
+    <p class="aviso">Carregando…</p>
+  }
+</div>

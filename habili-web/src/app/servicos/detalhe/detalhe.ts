@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Disponibilidade, NOME_DIA } from '../../core/models/disponibilidade';
 import { NOME_COBRANCA, Servico, SUFIXO_COBRANCA } from '../../core/models/servico';
+import { Chat } from '../../core/services/chat';
 import { Auth } from '../../core/services/auth';
 import { DisponibilidadeApi } from '../../core/services/disponibilidade-api';
 import { ServicoApi } from '../../core/services/servico-api';
@@ -24,6 +25,7 @@ export class DetalheServico implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
+  private readonly chat = inject(Chat);
   private carregamento?: Subscription;
 
   protected readonly servico = signal<Servico | null>(null);
@@ -90,6 +92,13 @@ export class DetalheServico implements OnInit {
       return;
     }
     this.solicitando.set(true);
+  }
+
+  // Abre o chat com o profissional já com este serviço marcado na conversa.
+  mensagem(): void {
+    const s = this.servico();
+    if (!s) return;
+    this.chat.conversarCom(s.prestador.usuarioId, { id: s.id, titulo: s.titulo, preco: s.preco, tipoCobranca: s.tipoCobranca, prestador: s.prestador.nome });
   }
 
   imagemServico(c: string): string { return imagemDaCategoria(c); }

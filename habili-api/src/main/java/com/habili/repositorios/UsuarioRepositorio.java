@@ -18,4 +18,8 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
     boolean existsByDocumento(String documento);
 
     boolean existsByPerfil(Perfil perfil);
+
+    // busca de pessoas para iniciar uma conversa
+    java.util.List<Usuario> findTop10ByStatusAndNomeContainingIgnoreCaseAndIdNotOrderByNomeAsc(
+            com.habili.entidades.enums.StatusUsuario status, String nome, Long idExcluido);
 }

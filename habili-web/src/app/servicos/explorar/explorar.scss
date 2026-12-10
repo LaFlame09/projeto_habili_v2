@@ -12,7 +12,16 @@
   input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 14px var(--hb-fonte); color: var(--hb-texto); }
   &:focus-within { box-shadow: 0 0 0 3px var(--hb-limao); }
 }
-.botao-filtros { min-height: 50px; }
+.botao-filtros { min-height: 50px; position: relative; }
+.contagem { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--hb-limao); color: var(--hb-marinho); font: 800 11px var(--hb-fonte); }
+.painel-filtros {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 16px; align-items: end; margin-top: 16px; padding: 18px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.campo-filtro { display: flex; flex-direction: column; gap: 6px; label { font: 700 12px var(--hb-fonte); color: rgba(255, 255, 255, 0.8); } }
+.campo-filtro .entrada { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: #fff; color: var(--hb-texto); font: 600 14px var(--hb-fonte); }
+.marcar { display: flex; align-items: center; gap: 8px; color: #fff; font: 600 13px var(--hb-fonte); min-height: 44px; input { width: 18px; height: 18px; accent-color: var(--hb-limao); } }
+.acoes-filtro { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; grid-column: 1 / -1; }
 
 .folha { background: var(--hb-nuvem); border-radius: 28px 28px 0 0; margin-top: -28px; position: relative; padding: 32px 0 64px; min-height: 50vh; }
 .grade-pagina { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -40,7 +49,8 @@
 @media (max-width: 900px) {
   .banner { padding: 28px 0 44px; }
   .grade-pagina { grid-template-columns: 1fr; gap: 16px; }
-  .filtros { display: none; position: static; &.aberto { display: block; } }
+  .filtros { position: static; padding: 10px; h2 { display: none; } ul { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+    button { width: auto; white-space: nowrap; flex: none; padding: 8px 12px; border-color: var(--hb-borda); } }
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
 @media (max-width: 460px) { .grade { grid-template-columns: 1fr; } .botao-filtros { padding: 0 14px; } }

@@ -1,0 +1,18 @@
+.acompanhar { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+section { padding: 14px; border-radius: 12px; background: var(--hb-nuvem, #F5F7FB); display: flex; flex-direction: column; gap: 8px; }
+h3 { margin: 0; font-size: 15px; }
+.linha { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid #D5DCEB; display: flex; flex-direction: column; gap: 12px; }
+.linha li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; position: relative; }
+.linha li::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--hb-azul, #2864F0); }
+.suave { color: var(--hb-suave); font-size: 12px; }
+em { font-size: 13px; }
+.campo { width: 100%; box-sizing: border-box; border: 1px solid #D5DCEB; border-radius: 10px; padding: 10px; font: inherit; background: #fff; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.form { display: flex; flex-direction: column; gap: 8px; }
+.form label { font-size: 12px; font-weight: 600; color: var(--hb-suave); }
+.disputa { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.disputa p { margin: 0; }
+.disputa.resolvida { opacity: .9; }
+.msg { padding: 8px 10px; background: #fff; border-radius: 10px; }
+.resolucao { padding: 8px 10px; background: #E8F7CF; border-radius: 10px; }
+.erro { margin: 0; color: var(--hb-erro); font-size: 13px; }

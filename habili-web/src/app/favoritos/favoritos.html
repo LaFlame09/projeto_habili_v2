@@ -15,7 +15,7 @@
     <div class="profs">
       @for (p of profissionaisSalvos(); track p.id) {
         <a class="prof" [routerLink]="['/profissionais', p.id]">
-          <span class="avatar">{{ p.nome | iniciais }}</span>
+          <app-avatar [nome]="p.nome" [fotoUrl]="p.fotoUrl" />
           <span><strong>{{ p.nome }}</strong><small>{{ p.categorias.join(' · ') }}</small></span>
         </a>
       } @empty { <p class="aviso">Nenhum profissional salvo ainda.</p> }

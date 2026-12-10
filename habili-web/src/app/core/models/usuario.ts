@@ -20,6 +20,7 @@ export interface Usuario {
   bairro?: string | null;
   cidade?: string | null;
   uf?: string | null;
+  fotoUrl?: string | null;
   criadoEm?: string;
   atualizadoEm?: string;
 }

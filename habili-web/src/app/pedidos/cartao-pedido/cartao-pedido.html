@@ -15,7 +15,12 @@
     <div>
       <dt>{{ papel() === 'cliente' ? 'Prestador' : 'Cliente' }}</dt>
       <dd>
-        {{ outraParte().nome }}
+        @if (papel() === 'prestador') {
+          <a class="link-parte" [routerLink]="['/clientes', outraParte().id]">{{ outraParte().nome }}</a>
+        } @else {
+          {{ outraParte().nome }}
+        }
+        <button type="button" class="msg-parte" (click)="conversar()" [attr.aria-label]="'Enviar mensagem para ' + outraParte().nome" title="Enviar mensagem"><span class="material-symbols-outlined">chat</span></button>
         <!-- Sem endereço liberado, fica só cidade e UF -->
         @if (!endereco() && outraParte().cidade) {
           <span class="suave">· {{ outraParte().cidade }}{{ outraParte().uf ? ' - ' + outraParte().uf : '' }}</span>

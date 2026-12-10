@@ -123,3 +123,6 @@
 .acoes:not(:empty) {
   margin-top: 14px;
 }
+
+.link-parte { color: var(--hb-azul); font-weight: 700; text-decoration: none; &:hover { text-decoration: underline; } }
+.msg-parte { background: none; border: 0; cursor: pointer; color: var(--hb-azul); vertical-align: middle; padding: 0 4px; .material-symbols-outlined { font-size: 18px; } }

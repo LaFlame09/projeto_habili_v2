@@ -65,13 +65,16 @@ public class SegurancaConfig {
                         .requestMatchers(HttpMethod.GET, "/servicos/meus").authenticated()
                         .requestMatchers(HttpMethod.GET, "/servicos", "/servicos/**").permitAll()
                         // vitrine pública de profissionais
-                        .requestMatchers(HttpMethod.GET, "/prestadores", "/prestadores/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/prestadores", "/prestadores/*",
+                                "/prestadores/*/avaliacoes", "/prestadores/*/nivel", "/prestadores/*/portfolio",
+                                "/arquivos/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/usuarios/*/disponibilidades", "/usuarios/*/disponibilidades/*").permitAll()
                         // prestador ou ADMIN cria subcategoria
                         .requestMatchers(HttpMethod.POST, "/categorias/*/subcategorias").authenticated()
                         // rotas só de ADMIN
                         .requestMatchers(HttpMethod.GET, "/usuarios").hasRole("ADMIN")
                         .requestMatchers("/categorias", "/categorias/**").hasRole("ADMIN")
+                        .requestMatchers("/disputas", "/disputas/**").hasRole("ADMIN")
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())

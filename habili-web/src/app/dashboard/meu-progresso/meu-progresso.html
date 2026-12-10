@@ -1,0 +1,92 @@
+@if (detalhe(); as d) {
+  <section class="progresso" aria-label="Meu progresso na HABILI">
+
+    <!-- destaque: nível atual com anel de progresso até o próximo -->
+    <article class="heroi" [style.--cor]="tema(d.atual.numero).cor" [style.--brilho]="tema(d.atual.numero).brilho">
+      <div class="anel">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="trilha" cx="60" cy="60" r="54" />
+          <circle class="avanco" cx="60" cy="60" r="54" [attr.stroke-dasharray]="circunferencia" [attr.stroke-dashoffset]="circunferencia * (1 - progresso() / 100)" />
+        </svg>
+        <div class="medalha"><span class="material-symbols-outlined">workspace_premium</span><b>{{ d.atual.numero }}</b></div>
+      </div>
+      <div class="texto">
+        <small>{{ papel() === 'cliente' ? 'Seu nível como cliente' : 'Seu nível atual' }}</small>
+        <h2>{{ d.atual.nome }}</h2>
+        <p>{{ papel() === 'cliente' ? 'Prestadores confiam em quem cumpre o combinado.' : tema(d.atual.numero).frase }}</p>
+        @if (d.proximo; as prox) {
+          <div class="meta"><strong>{{ progresso() }}%</strong> do caminho até <strong>{{ prox.nome }}</strong></div>
+        } @else {
+          <div class="meta"><strong>Nível máximo</strong> — {{ papel() === 'cliente' ? 'você é um cliente de referência.' : 'continue entregando serviços incríveis.' }}</div>
+        }
+      </div>
+    </article>
+
+    <!-- caminho entre os níveis -->
+    <article class="jornada" aria-label="Caminho entre os níveis">
+      <h3>Sua jornada</h3>
+      <ol class="degraus">
+        @for (g of d.escada; track g.numero; let i = $index) {
+          <li class="degrau" [class.feito]="situacao(g.numero) === 'feito'" [class.atual]="situacao(g.numero) === 'atual'" [class.futuro]="situacao(g.numero) === 'futuro'" [style.--cor]="tema(g.numero).cor" [style.--brilho]="tema(g.numero).brilho">
+            @if (i < d.escada.length - 1) {
+              <span class="trecho" aria-hidden="true"><span [style.--p]="trecho(i) + '%'"></span></span>
+            }
+            <span class="no" [attr.aria-label]="g.nome + (situacao(g.numero) === 'atual' ? ' (seu nível)' : situacao(g.numero) === 'feito' ? ' (conquistado)' : ' (bloqueado)')">
+              <span class="material-symbols-outlined">{{ situacao(g.numero) === 'futuro' ? 'lock' : situacao(g.numero) === 'feito' ? 'check' : 'workspace_premium' }}</span>
+            </span>
+            <span class="nome">{{ g.nome }}</span>
+            <small class="req">
+              @if (g.numero === 1) { Ao entrar }
+              @else { {{ g.concluidas }} serviços@if (g.avaliacoes) { · {{ g.avaliacoes }} aval. } }
+            </small>
+          </li>
+        }
+      </ol>
+    </article>
+
+    <!-- o que falta para o próximo nível -->
+    @if (d.proximo; as prox) {
+      <div class="titulo-secao"><h3>Para chegar a {{ prox.nome }}</h3><span>{{ progresso() }}% concluído</span></div>
+      <div class="requisitos">
+        @for (r of d.requisitos; track r.descricao) {
+          <article class="requisito" [class.ok]="r.cumprido">
+            <header>
+              <span class="icone"><span class="material-symbols-outlined">{{ r.cumprido ? 'check_circle' : 'flag' }}</span></span>
+              <strong>{{ r.descricao }}</strong>
+              <span class="valores">{{ formatar(r.descricao, r.atual) }} <small>/ {{ formatar(r.descricao, r.necessario) }}</small></span>
+            </header>
+            <div class="barra" role="progressbar" [attr.aria-valuenow]="percentual(r.atual, r.necessario)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="r.descricao">
+              <span [style.width.%]="percentual(r.atual, r.necessario)"></span>
+            </div>
+            <small class="falta">{{ r.cumprido ? 'Requisito cumprido' : percentual(r.atual, r.necessario) + '% — continue assim' }}</small>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- números atuais -->
+    <div class="numeros">
+      <article><span class="material-symbols-outlined">task_alt</span><strong>{{ d.indicadores.concluidas }}</strong><small>{{ papel() === 'cliente' ? 'Serviços contratados e concluídos' : 'Serviços concluídos' }}</small></article>
+      <article><span class="material-symbols-outlined">reviews</span><strong>{{ d.indicadores.avaliacoes }}</strong><small>Avaliações recebidas</small></article>
+      <article><span class="material-symbols-outlined">star</span><strong>{{ d.indicadores.avaliacoes ? (d.indicadores.notaMedia | number: '1.1-1') : '—' }}</strong><small>Nota média</small></article>
+      <article><span class="material-symbols-outlined">verified</span><strong>{{ d.indicadores.taxaConclusaoPct }}%</strong><small>Taxa de conclusão</small></article>
+    </div>
+
+    <aside class="dica">
+      <span class="material-symbols-outlined">lightbulb</span>
+      @if (papel() === 'cliente') {
+        <p><strong>Como subir mais rápido:</strong> seja claro no pedido, responda aos profissionais com atenção, cumpra o combinado e evite cancelar serviços já aceitos. As avaliações dos prestadores sobre você são o que mais pesa.</p>
+      } @else {
+      <p><strong>Como subir mais rápido:</strong> conclua os serviços que aceitar, responda aos clientes com atenção, peça para avaliarem e evite cancelar pedidos já aceitos — cada cancelamento seu reduz a taxa de conclusão.</p>
+      }
+    </aside>
+  </section>
+} @else if (erro()) {
+  <div class="estado">
+    <span class="material-symbols-outlined">cloud_off</span>
+    <p>Não foi possível carregar seu progresso.</p>
+    <button type="button" class="btn btn-azul" (click)="carregar()">Tentar novamente</button>
+  </div>
+} @else {
+  <div class="esqueleto"><div class="esq alto"></div><div class="esq"></div></div>
+}

@@ -618,3 +618,31 @@ O projeto integra backend e frontend, oferecendo uma plataforma de demonstraçã
 - Back: contratação intacta. Novos endpoints públicos `GET /prestadores` e `GET /prestadores/{id}`; novas categorias iniciais (Design, Tecnologia, Beleza, Limpeza, Serviços Gerais).
 - Antes de publicar o front, troque `apiUrl` em `habili-web/src/environments/environment.ts`.
 - Ainda sem suporte no back (por isso não aparecem): avaliações/notas, portfólio, mensagens, pagamento e login social (Google/Microsoft).
+
+## Fase 1: Avaliações, reciprocidade e níveis
+
+- **Avaliações verificadas:** só contratações `CONCLUIDA` geram avaliação; uma por parte, em até 30 dias.
+- **Reciprocidade:** o cliente avalia o prestador (qualidade, pontualidade, comunicação, organização, custo-benefício) e o prestador avalia o cliente (comunicação, respeito, cumprimento do combinado, pontualidade, colaboração). A nota do cliente só fica pública quando as duas partes avaliam ou após 14 dias; a do prestador sobre o cliente nunca é pública.
+- **Níveis:** Iniciante, Bronze (3 concluídos), Prata (10, 5 avaliações, nota 4,0, 70% de conclusão), Ouro (30, 15, 4,5, 80%), Elite (100, 50, 4,7, 90%).
+- Novas tabelas `avaliacao` e `avaliacao_nota` são criadas pelo Hibernate (`ddl-auto`).
+
+## Fase 2: Histórico, acompanhamento e disputas
+
+- **Histórico do pedido:** linha do tempo com status, datas, preço e motivo de cada passo (usa `GET /contratacoes/{id}/historico`).
+- **TRACK:** o prestador registra a caminho, iniciado, pausado, retomado e finalizado; o cliente acompanha. O status da contratação não muda por isso.
+- **RESOLVE:** cliente ou prestador relata um problema, as partes trocam mensagens e o ADMIN encerra em `/gestao-disputas`. Novas tabelas: `andamento`, `disputa`, `disputa_mensagem`.
+
+## Fase 3: Fotos, portfólio e progresso
+
+- **Foto de perfil** para clientes e prestadores (Minha conta). Sem foto, aparecem as iniciais. A foto aparece no menu, no painel, na lista e no perfil de profissionais, nos pedidos e nas avaliações.
+- **Portfólio:** o prestador publica até 12 fotos de trabalhos (aba "Portfólio" do próprio perfil). **Fotos em avaliações:** o cliente anexa até 3 ao avaliar.
+- **Meu Progresso:** aba no painel do prestador com o nível atual, o caminho Iniciante → Elite e o que falta para subir.
+- **Armazenamento:** as imagens ficam na pasta `uploads/` da API (`HABILI_UPLOAD_DIR` muda o local). O tipo é checado pelo conteúdo do arquivo (JPG, PNG, WEBP, até 5 MB). Em hospedagens com disco temporário, use um volume persistente.
+
+### Ajustes da Fase 3
+
+- **Portfólio:** nova área "Portfólio" no menu do prestador (`/meu-portfolio`) para adicionar várias fotos, editar legenda e excluir. A aba "Imagens de avaliações" lista as fotos que clientes anexaram e deixa o prestador escolher quais entram no portfólio. No perfil público, clicar numa foto abre a galeria ampliada (setas, teclado e deslizar no celular).
+- **Avaliação:** as fotos escolhidas aparecem como miniaturas antes do envio e na avaliação enviada.
+- **Notificações:** o prestador vê um aviso ao entrar e uma bolinha com a quantidade no ícone de "Pedidos recebidos" (atualiza a cada minuto). Um pedido é "novo" até o prestador abrir "Pedidos recebidos" (campo `pedidos_vistos_em`, criado pelo Hibernate).
+- **Pedidos recebidos:** novos pedidos em destaque no topo e abas Pendentes, Em andamento, Concluídos e Cancelados (inclui recusados e expirados).
+- **Busca:** o botão "Filtros" abre um painel com preço, tipo de cobrança, ordenação, cidade e só verificados.

@@ -15,4 +15,9 @@ export interface Profissional {
   servicosAtivos: number;
   servicosConcluidos: number;
   desde: string;
+  notaMedia: number | null;
+  totalAvaliacoes: number;
+  nivelNumero: number;
+  nivel: string;
+  fotoUrl?: string | null;
 }

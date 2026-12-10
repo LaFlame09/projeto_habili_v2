@@ -6,7 +6,7 @@
     </div>
     <div class="topo-acoes">
       <button type="button" class="btn btn-contorno btn-pequeno" (click)="carregar()" aria-label="Atualizar"><span class="material-symbols-outlined">refresh</span></button>
-      <a class="avatar-link" routerLink="/minha-conta" [attr.aria-label]="'Conta de ' + auth.usuario()?.nome"><span class="avatar">{{ auth.usuario()?.nome | iniciais }}</span></a>
+      <a class="avatar-link" routerLink="/minha-conta" [attr.aria-label]="'Conta de ' + auth.usuario()?.nome"><app-avatar [nome]="auth.usuario()?.nome" [fotoUrl]="auth.usuario()?.fotoUrl" /></a>
     </div>
   </header>
 
@@ -19,7 +19,24 @@
       <button type="button" class="btn btn-azul" (click)="carregar()">Tentar novamente</button>
     </div>
   } @else {
-    @if (prestador.ehPrestador()) {
+    @if (true) {
+      <div class="abas" role="tablist" aria-label="Seções do painel">
+        <button type="button" role="tab" [class.ativo]="aba() === 'geral'" [attr.aria-selected]="aba() === 'geral'" (click)="aba.set('geral')">Visão geral</button>
+        <button type="button" role="tab" [class.ativo]="aba() === 'progresso'" [attr.aria-selected]="aba() === 'progresso'" (click)="aba.set('progresso')"><span class="material-symbols-outlined">workspace_premium</span> Meu Progresso</button>
+      </div>
+    }
+    @if (aba() === 'progresso') {
+      @if (prestador.ehPrestador()) {
+        <div class="papeis" role="group" aria-label="Ver progresso como">
+          <button type="button" [class.ativo]="papelProgresso() === 'prestador'" [attr.aria-pressed]="papelProgresso() === 'prestador'" (click)="papelProgresso.set('prestador')">Como profissional</button>
+          <button type="button" [class.ativo]="papelProgresso() === 'cliente'" [attr.aria-pressed]="papelProgresso() === 'cliente'" (click)="papelProgresso.set('cliente')">Como cliente</button>
+        </div>
+      }
+      @for (p of [prestador.ehPrestador() ? papelProgresso() : 'cliente']; track p) {
+        <app-meu-progresso [papel]="p" />
+      }
+      @if (auth.usuario(); as u) { <a class="ver-perfil" [routerLink]="['/clientes', u.id]">Ver meu perfil público de cliente</a> }
+    } @else if (prestador.ehPrestador()) {
       <div class="cartoes">
         <article class="numero"><span class="icone azul"><span class="material-symbols-outlined">task_alt</span></span><div><small>Serviços realizados</small><strong>{{ realizados() }}</strong></div></article>
         <article class="numero"><span class="icone amarelo"><span class="material-symbols-outlined">pending_actions</span></span><div><small>Pedidos aguardando você</small><strong>{{ pendentes() }}</strong></div></article>
@@ -30,7 +47,7 @@
       <div class="lista">
         @for (c of proximos(); track c.id) {
           <a class="item" routerLink="/pedidos/recebidos">
-            <span class="avatar">{{ c.cliente.nome | iniciais }}</span>
+            <app-avatar [nome]="c.cliente.nome" [fotoUrl]="c.cliente.fotoUrl" />
             <div class="meio"><strong>{{ c.servico.titulo }}</strong><small>Cliente: {{ c.cliente.nome }}</small></div>
             <span class="data">{{ periodo(c) }}</span>
             <span class="status status-ACEITA">Confirmado</span>
@@ -50,7 +67,7 @@
       <div class="lista">
         @for (c of recentes(); track c.id) {
           <a class="item" routerLink="/pedidos">
-            <span class="avatar limao">{{ c.prestador.nome | iniciais }}</span>
+            <app-avatar [limao]="true" [nome]="c.prestador.nome" [fotoUrl]="c.prestador.fotoUrl" />
             <div class="meio"><strong>{{ c.servico.titulo }}</strong><small>Com {{ c.prestador.nome }}</small></div>
             <span class="data">{{ periodo(c) }}</span>
             <span class="status" [class]="'status-' + c.status">{{ nomeStatus[c.status] }}</span>

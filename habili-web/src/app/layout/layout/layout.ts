@@ -4,10 +4,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Auth } from '../../core/services/auth';
+import { Notificacoes } from '../../core/services/notificacoes';
 import { Prestador } from '../../core/services/prestador';
 
 // Rotas da "área logada": usam menu lateral (desktop) em vez do cabeçalho público.
-const AREA_LOGADA = ['/dashboard', '/pedidos', '/meus-servicos', '/minha-disponibilidade', '/minha-conta', '/favoritos', '/tornar-prestador', '/gestao-categorias'];
+const AREA_LOGADA = ['/dashboard', '/pedidos', '/meus-servicos', '/minha-disponibilidade', '/minha-conta', '/favoritos', '/tornar-prestador', '/gestao-categorias', '/gestao-disputas', '/meu-portfolio'];
 
 // App Shell: cabeçalho público, menu lateral da área logada, rodapé e barra inferior (celular).
 @Component({
@@ -21,6 +22,7 @@ export class Layout {
   private readonly snackBar = inject(MatSnackBar);
   protected readonly auth = inject(Auth);
   protected readonly prestador = inject(Prestador);
+  protected readonly notificacoes = inject(Notificacoes);
   protected readonly ano = new Date().getFullYear();
 
   protected readonly url = toSignal(
@@ -49,6 +51,27 @@ export class Layout {
       }
     });
   }
+
+  // Prestador logado: busca os avisos ao entrar e a cada minuto; novos pedidos viram um aviso na tela.
+  private readonly avisos = effect((onCleanup) => {
+    const usuario = this.auth.usuario();
+    if (!usuario) {
+      untracked(() => this.notificacoes.limpar());
+      return;
+    }
+    const buscar = () =>
+      this.notificacoes.carregar().subscribe({
+        next: (r) => {
+          if (!this.prestador.ehPrestador() || !this.notificacoes.precisaAvisar(r)) return;
+          const texto = r.pedidosNovos === 1 ? 'Você tem 1 nova solicitação de serviço!' : `Você tem ${r.pedidosNovos} novas solicitações de serviço!`;
+          this.snackBar.open(texto, 'Ver', { duration: 8000 }).onAction().subscribe(() => this.router.navigate(['/pedidos/recebidos']));
+        },
+        error: () => undefined,
+      });
+    untracked(buscar);
+    const intervalo = setInterval(buscar, 60_000);
+    onCleanup(() => clearInterval(intervalo));
+  });
 
   sair(): void {
     this.auth.logout();

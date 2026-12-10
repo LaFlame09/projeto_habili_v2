@@ -1,0 +1,87 @@
+<div class="acompanhar">
+  <button type="button" class="btn btn-contorno btn-pequeno" [attr.aria-expanded]="aberto()" (click)="alternar()">
+    <span class="material-symbols-outlined">{{ aberto() ? 'expand_less' : 'timeline' }}</span>
+    {{ aberto() ? 'Ocultar acompanhamento' : 'Acompanhar pedido' }}
+  </button>
+
+  @if (aberto()) {
+    @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+    <section>
+      <h3>Histórico do pedido</h3>
+      @if (historico(); as h) {
+        <ol class="linha">
+          @for (p of h; track p.id) {
+            <li>
+              <strong>{{ nomeStatus[p.statusNovo] }}</strong>
+              <span class="suave">{{ p.criadoEm | date: 'dd/MM/yyyy HH:mm' }}{{ p.autor ? ' · ' + p.autor.nome : ' · sistema' }}</span>
+              <span class="suave">{{ p.dataInicio | date: 'dd/MM' }}@if (p.dataFim !== p.dataInicio) { a {{ p.dataFim | date: 'dd/MM' }} } · {{ p.precoCombinado | currency: 'BRL' }}</span>
+              @if (p.motivo) { <em>“{{ p.motivo }}”</em> }
+            </li>
+          } @empty { <li class="suave">Sem registros.</li> }
+        </ol>
+      } @else { <p class="suave">Carregando…</p> }
+    </section>
+
+    @if (andamento(); as a) {
+      @if (status() === 'ACEITA' || a.etapas.length) {
+        <section>
+          <h3>Andamento do serviço</h3>
+          <ol class="linha">
+            @for (e of a.etapas; track e.id) {
+              <li><strong>{{ nomeEtapa[e.etapa] }}</strong><span class="suave">{{ e.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</span>@if (e.nota) { <em>“{{ e.nota }}”</em> }</li>
+            } @empty { <li class="suave">O prestador ainda não registrou nenhuma etapa.</li> }
+          </ol>
+          @if (papel() === 'prestador' && a.proximas.length) {
+            <input class="campo" name="notaEtapa" maxlength="300" [(ngModel)]="notaEtapa" placeholder="Observação (opcional)" aria-label="Observação da etapa" />
+            <div class="botoes">
+              @for (etapa of a.proximas; track etapa) {
+                <button type="button" class="btn btn-azul btn-pequeno" [disabled]="ocupado()" (click)="registrar(etapa)">{{ nomeEtapa[etapa] }}</button>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (disputa(); as d) {
+      <section>
+        <h3>Algum problema?</h3>
+        @if (d.atual; as at) {
+          <div class="disputa" [class.resolvida]="at.disputa.status === 'RESOLVIDA'">
+            <p><strong>{{ nomeMotivo[at.disputa.motivo] }}</strong> · {{ at.disputa.status === 'ABERTA' ? 'em análise' : 'resolvida' }}</p>
+            <p class="suave">Aberta por {{ at.disputa.abertaPor.nome }} em {{ at.disputa.criadoEm | date: 'dd/MM/yyyy' }}</p>
+            <p>{{ at.disputa.descricao }}</p>
+            @for (m of at.mensagens; track m.id) {
+              <p class="msg"><strong>{{ m.autor.nome }}:</strong> {{ m.texto }} <span class="suave">{{ m.criadoEm | date: 'dd/MM HH:mm' }}</span></p>
+            }
+            @if (at.disputa.resolucao) { <p class="resolucao"><strong>Decisão da HABILI:</strong> {{ at.disputa.resolucao }}</p> }
+            @if (at.disputa.status === 'ABERTA') {
+              <input class="campo" name="mensagem" maxlength="1000" [(ngModel)]="textoMensagem" placeholder="Escreva uma mensagem" aria-label="Mensagem da disputa" />
+              <button type="button" class="btn btn-azul btn-pequeno" [disabled]="ocupado()" (click)="enviarMensagem()">Enviar</button>
+            }
+          </div>
+        }
+        @if (d.podeAbrir) {
+          @if (!abrindoDisputa()) {
+            <button type="button" class="btn btn-contorno btn-pequeno" (click)="abrindoDisputa.set(true)">Relatar um problema</button>
+          } @else {
+            <div class="form">
+              <label for="motivo-disputa-{{ pedidoId() }}">Motivo</label>
+              <select id="motivo-disputa-{{ pedidoId() }}" name="motivo" class="campo" [(ngModel)]="motivo">
+                @for (m of motivos; track m) { <option [value]="m">{{ nomeMotivo[m] }}</option> }
+              </select>
+              <textarea class="campo" name="descricao" rows="3" maxlength="1000" [(ngModel)]="descricao" placeholder="Descreva o que aconteceu (mínimo 10 caracteres)" aria-label="Descrição do problema"></textarea>
+              <div class="botoes">
+                <button type="button" class="btn btn-azul btn-pequeno" [disabled]="ocupado()" (click)="abrirDisputa()">Abrir disputa</button>
+                <button type="button" class="btn btn-contorno btn-pequeno" (click)="abrindoDisputa.set(false)">Voltar</button>
+              </div>
+            </div>
+          }
+        } @else if (!d.atual && d.motivoBloqueio) {
+          <p class="suave">{{ d.motivoBloqueio }}</p>
+        }
+      </section>
+    }
+  }
+</div>

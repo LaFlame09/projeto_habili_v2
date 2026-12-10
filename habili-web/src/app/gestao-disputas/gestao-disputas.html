@@ -1,0 +1,28 @@
+<section class="pagina">
+  <h1>Disputas abertas</h1>
+  @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+  @if (selecionada(); as s) {
+    <div class="painel">
+      <button type="button" class="btn btn-contorno btn-pequeno" (click)="selecionada.set(null)">← Voltar</button>
+      <h2>{{ s.disputa.servico }} <small>(pedido #{{ s.disputa.contratacaoId }})</small></h2>
+      <p class="suave">Cliente: {{ s.disputa.cliente.nome }} · Prestador: {{ s.disputa.prestador.nome }}</p>
+      <p><strong>{{ nomeMotivo[s.disputa.motivo] }}</strong> · aberta por {{ s.disputa.abertaPor.nome }}</p>
+      <p>{{ s.disputa.descricao }}</p>
+      @for (m of s.mensagens; track m.id) {
+        <p class="msg"><strong>{{ m.autor.nome }}:</strong> {{ m.texto }} <span class="suave">{{ m.criadoEm | date: 'dd/MM HH:mm' }}</span></p>
+      }
+      <label for="resolucao">Decisão da HABILI</label>
+      <textarea id="resolucao" name="resolucao" rows="3" maxlength="1000" [(ngModel)]="resolucao" placeholder="Descreva a decisão (mínimo 5 caracteres)"></textarea>
+      <button type="button" class="btn btn-azul" [disabled]="resolucao.trim().length < 5" (click)="resolver()">Encerrar disputa</button>
+    </div>
+  } @else if (lista(); as l) {
+    @for (d of l; track d.id) {
+      <button type="button" class="item" (click)="abrir(d)">
+        <strong>{{ d.servico }}</strong>
+        <span>{{ nomeMotivo[d.motivo] }} · {{ d.cliente.nome }} × {{ d.prestador.nome }}</span>
+        <small class="suave">{{ d.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</small>
+      </button>
+    } @empty { <p class="suave">Nenhuma disputa aberta.</p> }
+  } @else { <p class="suave">Carregando…</p> }
+</section>

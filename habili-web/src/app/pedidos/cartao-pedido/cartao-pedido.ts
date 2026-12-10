@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { Chat } from '../../core/services/chat';
 import { Contratacao, Endereco, NOME_STATUS, Papel } from '../../core/models/contratacao';
 import { descreverPeriodo, formatarData, minutos, quantidadeDias } from '../../core/utils/periodo';
 
@@ -15,7 +16,10 @@ export class CartaoPedido {
   // Quem está vendo: o cliente vê o prestador; o prestador vê o cliente.
   readonly papel = input.required<Papel>();
 
+  private readonly chat = inject(Chat);
   protected readonly nomeStatus = NOME_STATUS;
+
+  protected conversar(): void { this.chat.conversarCom(this.outraParte().id); }
 
   protected readonly outraParte = computed(() =>
     this.papel() === 'cliente' ? this.pedido().prestador : this.pedido().cliente,

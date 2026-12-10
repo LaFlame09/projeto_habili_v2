@@ -34,6 +34,7 @@ export interface Servico {
     nome: string;
     cidade: string | null;
     uf: string | null;
+    fotoUrl?: string | null;
     verificado: boolean;
   };
   criadoEm: string;
